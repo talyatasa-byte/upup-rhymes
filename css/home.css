@@ -152,7 +152,7 @@ html,body{margin:0;height:100%;background:#fff;overflow:hidden;user-select:none;
 #teaser .tkite{position:absolute;height:44vh;animation:tkite 1.2s ease-in-out infinite alternate}
 #teaser .tkite.k0{left:16vw;top:24vh}#teaser .tkite.k1{right:16vw;top:18vh;animation-delay:-.6s}
 @keyframes tkite{from{transform:translateY(5vh) rotate(-7deg)}to{transform:translateY(-4vh) rotate(6deg)}}
-#teaser .tcat{position:absolute;left:3vw;bottom:0;height:78vh;z-index:3;animation:tcatin .9s ease-out both}
+#teaser .tcat{position:absolute;left:15.36vw;top:22.69vh;height:78vh;   /* exactly where she placed the cat on the goodbye screen */z-index:3;animation:tcatin .9s ease-out both}
 @keyframes tcatin{from{opacity:0}}
 #teaser .tw{position:absolute;z-index:6;left:0;right:0;top:34vh;text-align:center;direction:ltr;font-family:'Luckiest',sans-serif;font-size:22vh;line-height:1;color:#fff;-webkit-text-stroke:.6vh var(--ink);paint-order:stroke fill;
   text-shadow:-.5vh .5vh 0 var(--ink),-1vh 1vh 0 var(--ink),-1.5vh 1.5vh 0 var(--ink);pointer-events:none;opacity:0;transform:scale(.2) rotate(-10deg);transition:transform .22s cubic-bezier(.3,1.8,.5,1),opacity .08s}

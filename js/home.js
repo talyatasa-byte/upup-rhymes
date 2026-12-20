@@ -4,9 +4,9 @@ const st = $('st');
 function fit(){ if (!st) return; const K = Math.min(innerWidth/1101, innerHeight/826); st.style.transform = `translate(${(innerWidth-1101*K)/2}px,${(innerHeight-826*K)/2}px) scale(${K})`; }
 addEventListener('resize', fit); fit();
 
-const GAMES = [ { file: 'games/cat/?v=202612201756', name: 'Up Up with the Cat', skill: 'דיבור' },
-                { file: 'games/kites/?v=202612201756', name: 'Kite Rhymes', skill: 'קריאה' },
-                { file: 'games/books/?v=202612201756', name: 'What a Mess!', skill: 'שמיעה' } ];
+const GAMES = [ { file: 'games/cat/?v=202612201814', name: 'Up Up with the Cat', skill: 'דיבור' },
+                { file: 'games/kites/?v=202612201814', name: 'Kite Rhymes', skill: 'קריאה' },
+                { file: 'games/books/?v=202612201814', name: 'What a Mess!', skill: 'שמיעה' } ];
 const today = new Date().toISOString().slice(0, 10);
 let done = [false, false, false];
 try { const s = JSON.parse(localStorage.getItem('rhymes-' + today) || 'null'); if (Array.isArray(s)) done = s; } catch(e) {}
@@ -85,7 +85,7 @@ function hallway(){
 
 /* ---- DEV ONLY: the goodbye's hand layout. Each piece keeps its left/top (in % of the screen) and its size; the stripes keep their colours ---- */
 const ENDLAY_KEY = 'endLayout1';
-const END_LAYOUT = null;   /* her final arrangement goes here, so every visitor sees it */
+const END_LAYOUT = {"cat":{"x":15.36,"y":22.69,"w":0,"s":1},"title":{"x":22,"y":29.36,"w":56,"s":1},"he":{"x":22,"y":39.86,"w":56,"s":0.735},"stripes":"wrwrwrwrwr"};   /* her arrangement, for every visitor */
 function endLayout(){ try { return JSON.parse(localStorage.getItem(ENDLAY_KEY) || 'null') || END_LAYOUT; } catch(e) { return END_LAYOUT; } }
 const STRIPES0 = 'wrwrwrwrwr';
 function paintStripes(p){ document.querySelectorAll('#end .sp').forEach((d, i) => { d.style.background = (p || STRIPES0)[i] === 'r' ? 'var(--red)' : '#FBF8F1'; }); }
@@ -349,7 +349,7 @@ function teaser(done){
     flip(4, 'AT', ['C', 'H', 'B', 'S'], 'red');
     flip(5, 'AY', ['D', 'W', 'PL', 'Y'], 'blue');
     /* bar 6: the question to the child, in Hebrew */
-    at(tAt(6, 1), () => { gone(stem); word('מוכנים?', 'heb', 'left:46vw;right:2vw;top:30vh'); pulse(); });
+    at(tAt(6, 1), () => { gone(stem); word('מוכנים?', 'heb', 'left:22vw;right:auto;width:56vw;top:29.36vh'); pulse(); });
     /* bar 7: on the last chord the picture melts straight into the opening's first frame (the top of the hat). No jump */
     at(tAt(7, 1) - .35, () => { T.querySelectorAll('.tw,.tcat').forEach(e => { e.style.transition = 'opacity .3s'; e.style.opacity = 0; }); bg.className = 'tbg home'; T.style.background = '#046EC0'; });
     at(tAt(7, 1), () => { HAT.className = ''; doorClass(); HAT.style.transform = 'none';
