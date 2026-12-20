@@ -145,7 +145,9 @@ html,body{margin:0;height:100%;background:#fff;overflow:hidden;user-select:none;
 #teaser .tbg.red{background:var(--red)}#teaser .tbg.blue{background:#046EC0}#teaser .tbg.sky{background:#2c6abb}
 #teaser .tsp{position:absolute;left:0;width:100%;height:10.2vh;z-index:5;transform:translateX(var(--from));transition:transform .5s cubic-bezier(.3,.9,.35,1)}
 #teaser .tsp.in{transform:none}
-#teaser .tsp .sw{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;direction:ltr;font-family:'Luckiest',sans-serif;font-size:8vh;line-height:1;padding-top:1vh;color:#fff;-webkit-text-stroke:.45vh var(--ink);paint-order:stroke fill;text-shadow:-.4vh .4vh 0 var(--ink);opacity:0;transform:translateY(4vh) scale(.4) rotate(-8deg)}
+#teaser .tsp.words{display:flex;align-items:center;justify-content:center;gap:3vh;direction:ltr}
+/* the same lettering as the opening's "I know some good games": size, outline and the solid shadow down to the left */
+#teaser .tsp .sw{display:inline-block;font-family:'Luckiest',sans-serif;font-size:8.57vh;line-height:1;letter-spacing:-.09vh;padding-top:1vh;color:#fff;-webkit-text-stroke:.5vh var(--ink);paint-order:stroke fill;text-shadow:-0.1vh 0.1vh 0 var(--ink),-0.2vh 0.2vh 0 var(--ink),-0.3vh 0.3vh 0 var(--ink),-0.4vh 0.4vh 0 var(--ink),-0.5vh 0.5vh 0 var(--ink),-0.6vh 0.6vh 0 var(--ink),-0.7vh 0.7vh 0 var(--ink),-0.8vh 0.8vh 0 var(--ink),-0.9vh 0.9vh 0 var(--ink);opacity:0;transform:translateY(4vh) scale(.4) rotate(-8deg)}
 #teaser .tsp .sw.on{opacity:1;transform:none;transition:transform .45s cubic-bezier(.3,1.7,.5,1),opacity .2s}
 #teaser .tsky{position:absolute;inset:0;z-index:2;transform:translateY(100%);transition:transform .7s cubic-bezier(.3,1,.4,1)}
 #teaser .tsky.up{transform:none}
@@ -155,7 +157,7 @@ html,body{margin:0;height:100%;background:#fff;overflow:hidden;user-select:none;
 #teaser .tcat{position:absolute;left:15.36vw;top:22.69vh;height:78vh;   /* exactly where she placed the cat on the goodbye screen */z-index:3;animation:tcatin .9s ease-out both}
 @keyframes tcatin{from{opacity:0}}
 #teaser .tw{position:absolute;z-index:6;left:0;right:0;top:34vh;text-align:center;direction:ltr;font-family:'Luckiest',sans-serif;font-size:22vh;line-height:1;color:#fff;-webkit-text-stroke:.6vh var(--ink);paint-order:stroke fill;
-  text-shadow:-.5vh .5vh 0 var(--ink),-1vh 1vh 0 var(--ink),-1.5vh 1.5vh 0 var(--ink);pointer-events:none;opacity:0;transform:scale(.2) rotate(-10deg);transition:transform .22s cubic-bezier(.3,1.8,.5,1),opacity .08s}
+  text-shadow:-0.3vh 0.3vh 0 var(--ink),-0.6vh 0.6vh 0 var(--ink),-0.9vh 0.9vh 0 var(--ink),-1.2vh 1.2vh 0 var(--ink),-1.5vh 1.5vh 0 var(--ink),-1.8vh 1.8vh 0 var(--ink),-2.1vh 2.1vh 0 var(--ink),-2.4vh 2.4vh 0 var(--ink),-2.7vh 2.7vh 0 var(--ink);pointer-events:none;opacity:0;transform:scale(.2) rotate(-10deg);transition:transform .22s cubic-bezier(.3,1.8,.5,1),opacity .08s}
 #teaser .tw.on{opacity:1;transform:none}
 #teaser .tw.off{opacity:0;transform:scale(1.5) rotate(8deg);transition:transform .2s ease-in,opacity .2s}
 #teaser .tw.red{color:var(--red)}

@@ -4,9 +4,9 @@ const st = $('st');
 function fit(){ if (!st) return; const K = Math.min(innerWidth/1101, innerHeight/826); st.style.transform = `translate(${(innerWidth-1101*K)/2}px,${(innerHeight-826*K)/2}px) scale(${K})`; }
 addEventListener('resize', fit); fit();
 
-const GAMES = [ { file: 'games/cat/?v=202612201814', name: 'Up Up with the Cat', skill: 'דיבור' },
-                { file: 'games/kites/?v=202612201814', name: 'Kite Rhymes', skill: 'קריאה' },
-                { file: 'games/books/?v=202612201814', name: 'What a Mess!', skill: 'שמיעה' } ];
+const GAMES = [ { file: 'games/cat/?v=202612201818', name: 'Up Up with the Cat', skill: 'דיבור' },
+                { file: 'games/kites/?v=202612201818', name: 'Kite Rhymes', skill: 'קריאה' },
+                { file: 'games/books/?v=202612201818', name: 'What a Mess!', skill: 'שמיעה' } ];
 const today = new Date().toISOString().slice(0, 10);
 let done = [false, false, false];
 try { const s = JSON.parse(localStorage.getItem('rhymes-' + today) || 'null'); if (Array.isArray(s)) done = s; } catch(e) {}
@@ -330,7 +330,9 @@ function teaser(done){
     /* bars 2-3: the question, one word per beat, each sitting inside a red stripe at the stripe's own height, popping in
        the same way the opening's words do; then it stays a whole bar so a child can read it */
     const QW = ['WHAT', 'RHYMES', 'WITH', 'YOU?'];
-    QW.forEach((t, i) => at(tAt(2, i + 1), () => { const sw = document.createElement('span'); sw.className = 'sw'; sw.textContent = t; sps[i*2 + 3].appendChild(sw);
+    /* two lines, in the 4th and 6th stripes (red), so nothing sits on the screen's bottom edge */
+    QW.forEach((t, i) => at(tAt(2, i + 1), () => { const row = sps[i < 2 ? 3 : 5]; row.classList.add('words');
+      const sw = document.createElement('span'); sw.className = 'sw'; sw.textContent = t; row.appendChild(sw);
       requestAnimationFrame(() => sw.classList.add('on')); }));
     /* bars 4-5: the stripes slide off, her cat comes in at the side and holds up the changing first letter on his glove.
        The end of the word stays put, only the start changes on the beat: same ending, new word */
@@ -341,7 +343,9 @@ function teaser(done){
     const place = () => { if (!stem || !cat) return; const h = stem.querySelector('.h1'), p = palm();   /* offsets ignore the pop-in scaling */
       stem.style.left = (p[0] - h.offsetLeft - h.offsetWidth/2) + 'px'; stem.style.top = (p[1] - stem.offsetHeight*1.08) + 'px'; };
     at(tAt(4, 1) - .3, () => { sps.forEach((d, i) => { d.style.transitionDelay = (i*.03) + 's'; d.classList.remove('in'); }); bg.className = 'tbg room';
-      cat = document.createElement('img'); cat.src = 'assets/end/cat-goodbye.webp'; cat.alt = ''; cat.className = 'tcat'; T.appendChild(cat); });
+      cat = document.createElement('img'); cat.src = 'assets/end/cat-goodbye.webp'; cat.alt = ''; cat.className = 'tcat';
+      const L = endLayout(), c = L && L.cat; if (c) { cat.style.left = c.x + 'vw'; cat.style.top = c.y + 'vh'; cat.style.scale = c.s || 1; }   /* the goodbye screen's own spot */
+      T.appendChild(cat); });
     const flip = (bar, end, starts, color) => { at(tAt(bar, 1) - .01, () => { gone(stem); bg.className = 'tbg ' + color;
         stem = word(`<span class="h1">${starts[0]}</span><span class="h2">${end}</span>`, 'stem'); place(); });
       starts.forEach((s0, i) => at(tAt(bar, i + 1), () => { const h = stem && stem.querySelector('.h1'); if (!h) return; h.textContent = s0;
