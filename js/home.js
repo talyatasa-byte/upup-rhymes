@@ -4,9 +4,9 @@ const st = $('st');
 function fit(){ if (!st) return; const K = Math.min(innerWidth/1101, innerHeight/826); st.style.transform = `translate(${(innerWidth-1101*K)/2}px,${(innerHeight-826*K)/2}px) scale(${K})`; }
 addEventListener('resize', fit); fit();
 
-const GAMES = [ { file: 'games/cat/', name: 'Up Up with the Cat', skill: 'דיבור' },
-                { file: 'games/kites/', name: 'Kite Rhymes', skill: 'קריאה' },
-                { file: 'games/books/', name: 'What a Mess!', skill: 'שמיעה' } ];
+const GAMES = [ { file: 'games/cat/?v=202612201756', name: 'Up Up with the Cat', skill: 'דיבור' },
+                { file: 'games/kites/?v=202612201756', name: 'Kite Rhymes', skill: 'קריאה' },
+                { file: 'games/books/?v=202612201756', name: 'What a Mess!', skill: 'שמיעה' } ];
 const today = new Date().toISOString().slice(0, 10);
 let done = [false, false, false];
 try { const s = JSON.parse(localStorage.getItem('rhymes-' + today) || 'null'); if (Array.isArray(s)) done = s; } catch(e) {}
