@@ -60,9 +60,6 @@ html.flutter .book.hot:not(.held) .pg{animation:rustle .9s ease-in-out infinite}
 @keyframes pinch{0%,30%{transform:rotate(0)}50%,80%{transform:rotate(26deg)}}
 @media (prefers-reduced-motion:reduce){.spk .w,.pinch .f{animation:none}}
 
-}) format('woff2')}
-}) format('opentype');font-weight:400}
-}) format('opentype');font-weight:700 900}
 .over.start2{background:#CE2C21;gap:20px}
 html:has(#start:not([style*="none"])) body,html:has(#prac:not([style*="none"])) body{background:#CE2C21}
 .over.start2 .kick{margin:0;font-family:'FrankG',serif;font-weight:700;font-size:22px;background:#0A0A0B;color:#fff;border-radius:999px;padding:3px 18px 5px;max-width:none}

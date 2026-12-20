@@ -63,9 +63,6 @@ html,body{margin:0;height:100%;background:var(--sky);overflow:hidden;touch-actio
 #camBtn{position:absolute;left:12px;top:10px;z-index:21;min-height:32px;font-size:15px;padding:2px 12px;border-width:3px;box-shadow:3px 3px 0 var(--ink)}
 @media (prefers-reduced-motion:reduce){.hint svg{animation:none}}
 
-}) format('woff2')}
-}) format('opentype');font-weight:400}
-}) format('opentype');font-weight:700 900}
 .over.start2{background:#74C4EA;gap:20px}
 html:has(#start:not([style*="none"])) body,html:has(#prac:not([style*="none"])) body{background:#74C4EA}
 .over.start2 .kick{margin:0;font-family:'FrankG',serif;font-weight:700;font-size:22px;background:#0A0A0B;color:#fff;border-radius:999px;padding:3px 18px 5px;max-width:none}

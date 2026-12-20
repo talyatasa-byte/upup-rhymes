@@ -287,7 +287,7 @@ function teaserMusic(c, t0){
     [74, 74, null, 74, 79, null, 74, null],
     [77, 76, 74, 72, 71, 72, 74, null] ];
   /* bar 1: one "ting" for every stripe that comes in, climbing up the scale */
-  [72, 74, 76, 77, 79, 81, 83, 84].forEach((m, i) => { const t = t0 + i*BEAT/2; tone(m, t, .5, 'sine', .34); tone(m + 12, t, .18, 'triangle', .08); });
+  [72, 74, 76, 77, 79, 81, 83, 84, 86, 88].forEach((m, i) => { const t = t0 + i*BEAT*.4; tone(m, t, .5, 'sine', .34); tone(m + 12, t, .18, 'triangle', .08); });
   for (let bar = 1; bar <= 6; bar++) { const r = ROOT[bar - 1];
     for (let beat = 1; beat <= 4; beat++) { const t = t0 + tAt(bar, beat);
       if (beat === 1 || beat === 3) { kick(t); tone(beat === 1 ? r - 12 : r - 5, t, BEAT*.9, 'sawtooth', .5, .01, lp); }
@@ -319,18 +319,18 @@ function teaser(done){
   function play(at){
     T.insertAdjacentHTML('afterbegin', `<div class="tbg"></div><div class="tsps"></div>`);
     const bg = T.querySelector('.tbg'), box = T.querySelector('.tsps'), sps = [];
-    for (let i = 0; i < 8; i++) { const d = document.createElement('div'); d.className = 'tsp'; d.style.top = (i*12.5) + 'vh'; d.style.height = '12.7vh';
+    for (let i = 0; i < 10; i++) { const d = document.createElement('div'); d.className = 'tsp'; d.style.top = (i*10) + 'vh';   /* the same stripes as the goodbye screen */
       d.style.background = i % 2 ? 'var(--red)' : '#FBF8F1'; d.style.setProperty('--from', (i % 2 ? '' : '-') + '101%'); box.appendChild(d); sps.push(d); }
     const word = (txt, cls, css) => { const d = document.createElement('div'); d.className = 'tw ' + (cls || ''); d.innerHTML = txt; d.style.cssText = css || ''; T.appendChild(d);
       requestAnimationFrame(() => d.classList.add('on')); return d; };
     const gone = d => { if (!d) return; d.classList.add('off'); setTimeout(() => d.remove(), 300); };
     const pulse = () => {};   /* (the whole-screen beat pulse read as a jump; the beat now lives in the words and the music) */
     /* bar 1: the stripes come in one by one, one on every "ting" */
-    sps.forEach((d, k) => at(k * BEAT/2, () => { d.classList.add('in'); }));
+    sps.forEach((d, k) => at(k * BEAT*.4, () => { d.classList.add('in'); }));
     /* bars 2-3: the question, one word per beat, each sitting inside a red stripe at the stripe's own height, popping in
        the same way the opening's words do; then it stays a whole bar so a child can read it */
     const QW = ['WHAT', 'RHYMES', 'WITH', 'YOU?'];
-    QW.forEach((t, i) => at(tAt(2, i + 1), () => { const sw = document.createElement('span'); sw.className = 'sw'; sw.textContent = t; sps[i*2 + 1].appendChild(sw);
+    QW.forEach((t, i) => at(tAt(2, i + 1), () => { const sw = document.createElement('span'); sw.className = 'sw'; sw.textContent = t; sps[i*2 + 3].appendChild(sw);
       requestAnimationFrame(() => sw.classList.add('on')); }));
     /* bars 4-5: the stripes slide off, her cat comes in at the side and holds up the changing first letter on his glove.
        The end of the word stays put, only the start changes on the beat: same ending, new word */
@@ -351,7 +351,7 @@ function teaser(done){
     /* bar 6: the question to the child, in Hebrew */
     at(tAt(6, 1), () => { gone(stem); word('מוכנים?', 'heb', 'left:46vw;right:2vw;top:30vh'); pulse(); });
     /* bar 7: on the last chord the picture melts straight into the opening's first frame (the top of the hat). No jump */
-    at(tAt(7, 1) - .35, () => { T.querySelectorAll('.tw,.tcat').forEach(e => { e.style.transition = 'opacity .3s'; e.style.opacity = 0; }); bg.className = 'tbg home'; });
+    at(tAt(7, 1) - .35, () => { T.querySelectorAll('.tw,.tcat').forEach(e => { e.style.transition = 'opacity .3s'; e.style.opacity = 0; }); bg.className = 'tbg home'; T.style.background = '#046EC0'; });
     at(tAt(7, 1), () => { HAT.className = ''; doorClass(); HAT.style.transform = 'none';
       HAT.animate([{ transform: 'scale(1.05)' }, { transform: 'none' }], { duration: 1000, easing: 'cubic-bezier(.2,.7,.3,1)' });
       T.style.transition = 'opacity .8s ease'; T.style.opacity = 0; });

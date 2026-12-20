@@ -78,9 +78,6 @@ html,body{margin:0;height:100%;background:#fff;overflow:hidden;user-select:none;
 .btn.w{background:#fff;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){#mic.on{animation:none}}
 
-}) format('woff2')}
-}) format('opentype');font-weight:400}
-}) format('opentype');font-weight:700 900}
 .over.start2{background:#2D6BBA;gap:20px}
 html:has(#start:not([style*="none"])) body,html:has(#prac:not([style*="none"])) body{background:#2D6BBA}
 .over.start2 .kick{margin:0;font-family:'FrankG',serif;font-weight:700;font-size:22px;background:#0A0A0B;color:#fff;border-radius:999px;padding:3px 18px 5px;max-width:none}

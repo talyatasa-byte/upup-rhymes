@@ -9,9 +9,6 @@ html:not(.dev) #jump,html:not(.dev) #dpick,html:not(.dev) #edbar{display:none!im
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#fff;overflow:hidden;user-select:none;-webkit-user-select:none}
 #home,#play{position:fixed;inset:0}
-}) format('woff2')}
-}) format('opentype');font-weight:400}
-}) format('opentype');font-weight:700}
 #home{background:repeating-linear-gradient(180deg,var(--red) 0 10vh,#FBF8F1 10vh 20vh)}
 #st{position:absolute;left:0;top:0;width:1101px;height:826px;transform-origin:0 0;overflow:visible;background:none;font-family:'FrankG',serif;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px}
 .bsd{position:fixed;top:4px;right:6px;margin:0;font-size:15px;background:#FBF8F1;padding:0 6px;border-radius:6px;z-index:60}
@@ -65,7 +62,6 @@ html,body{margin:0;height:100%;background:#fff;overflow:hidden;user-select:none;
 #next.fin .btn{background:var(--ink);box-shadow:-6px 6px 0 #FBF8F1,-6px 6px 0 3px var(--ink);animation:in .6s .7s both}
 #next .help{margin:0;padding:0 24px 0 0;text-align:right;font-family:'FrankG',serif;font-size:20px;line-height:1.45;max-width:560px}
 @media (prefers-reduced-motion:reduce){#cat,#hatw{animation:none}}
-}) format('woff2')}
 #home{background:#046EC0!important}
 /* walking in: the page itself turns see-through and only the doorway shows the room behind; the blue around the hat stays */
 #home.window{background:transparent!important}
@@ -146,17 +142,17 @@ html,body{margin:0;height:100%;background:#fff;overflow:hidden;user-select:none;
 #teaser .tbg{position:absolute;inset:0;background:#FBF8F1;transition:background-color .15s}
 #teaser .tbg.room{background:#fff linear-gradient(#2c6abb,#2c6abb) 0 82vh/100% 18vh no-repeat}
 #teaser .tbg.home{background:#046EC0;transition:background-color .35s}
-#teaser .tbg.red{background:var(--red)}#teaser .tbg.blue{background:#2c6abb}#teaser .tbg.sky{background:#2c6abb}
-#teaser .tsp{position:absolute;left:0;width:100%;height:10.2vh;z-index:5;transform:translateX(var(--from));transition:transform .28s cubic-bezier(.3,1.2,.4,1)}
+#teaser .tbg.red{background:var(--red)}#teaser .tbg.blue{background:#046EC0}#teaser .tbg.sky{background:#2c6abb}
+#teaser .tsp{position:absolute;left:0;width:100%;height:10.2vh;z-index:5;transform:translateX(var(--from));transition:transform .5s cubic-bezier(.3,.9,.35,1)}
 #teaser .tsp.in{transform:none}
-#teaser .tsp .sw{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;direction:ltr;font-family:'Luckiest',sans-serif;font-size:10vh;line-height:1;padding-top:1vh;color:#fff;-webkit-text-stroke:.45vh var(--ink);paint-order:stroke fill;text-shadow:-.4vh .4vh 0 var(--ink);opacity:0;transform:translateY(4vh) scale(.4) rotate(-8deg)}
+#teaser .tsp .sw{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;direction:ltr;font-family:'Luckiest',sans-serif;font-size:8vh;line-height:1;padding-top:1vh;color:#fff;-webkit-text-stroke:.45vh var(--ink);paint-order:stroke fill;text-shadow:-.4vh .4vh 0 var(--ink);opacity:0;transform:translateY(4vh) scale(.4) rotate(-8deg)}
 #teaser .tsp .sw.on{opacity:1;transform:none;transition:transform .45s cubic-bezier(.3,1.7,.5,1),opacity .2s}
 #teaser .tsky{position:absolute;inset:0;z-index:2;transform:translateY(100%);transition:transform .7s cubic-bezier(.3,1,.4,1)}
 #teaser .tsky.up{transform:none}
 #teaser .tkite{position:absolute;height:44vh;animation:tkite 1.2s ease-in-out infinite alternate}
 #teaser .tkite.k0{left:16vw;top:24vh}#teaser .tkite.k1{right:16vw;top:18vh;animation-delay:-.6s}
 @keyframes tkite{from{transform:translateY(5vh) rotate(-7deg)}to{transform:translateY(-4vh) rotate(6deg)}}
-#teaser .tcat{position:absolute;left:-2vw;bottom:0;height:84vh;z-index:3;animation:tcatin .9s ease-out both}
+#teaser .tcat{position:absolute;left:3vw;bottom:0;height:78vh;z-index:3;animation:tcatin .9s ease-out both}
 @keyframes tcatin{from{opacity:0}}
 #teaser .tw{position:absolute;z-index:6;left:0;right:0;top:34vh;text-align:center;direction:ltr;font-family:'Luckiest',sans-serif;font-size:22vh;line-height:1;color:#fff;-webkit-text-stroke:.6vh var(--ink);paint-order:stroke fill;
   text-shadow:-.5vh .5vh 0 var(--ink),-1vh 1vh 0 var(--ink),-1.5vh 1.5vh 0 var(--ink);pointer-events:none;opacity:0;transform:scale(.2) rotate(-10deg);transition:transform .22s cubic-bezier(.3,1.8,.5,1),opacity .08s}
