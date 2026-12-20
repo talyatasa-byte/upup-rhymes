@@ -1,0 +1,373 @@
+{
+const $ = id => document.getElementById(id);
+const st = $('st');
+let K = 1; const BGSTRIP = 'img/wall-strip.png', FLOORC = '#2c6abb';
+function fit(){ K = Math.min(innerWidth/1101, innerHeight/826); const ox = Math.round((innerWidth-1101*K)/2), oy = Math.round((innerHeight-826*K)/2); st.style.transform = `translate(${ox}px,${oy}px) scale(${K})`; document.body.style.background = `url(${BGSTRIP}) ${ox}px ${oy}px / ${2202*K}px ${826*K}px repeat-x, linear-gradient(${FLOORC},${FLOORC}) 0 ${oy + 824*K}px / 100% ${innerHeight}px no-repeat, #fff`; }
+addEventListener('resize', fit); fit();
+
+const IMG = {book:{src:'img/items/book.webp',w:70,h:82},hook:{src:'img/items/hook.webp',w:35,h:54},dish:{src:'img/items/dish.webp',w:88,h:31},fish:{src:'img/items/fish.webp',w:61,h:39},box:{src:'img/items/box.webp',w:75,h:85},rake:{src:'img/items/rake.webp',w:59,h:200},cake:{src:'img/items/cake.webp',w:58,h:48},fox:{src:'img/items/fox.webp',w:47,h:78}};
+const PAIRS = [
+  { a: 'cat', b: 'hat', no: 'fish', own: true },
+  { a: 'dish', b: 'fish', no: 'cake', slot: [724, 345] }   /* the dish lies on his right glove */,
+  { a: 'rake', b: 'cake', no: 'box', slot: [460, 268] },   /* the rake comes first, the cake lands on top of it */
+  { a: 'box', b: 'fox', no: 'hook', slot: [462, 512] },
+  { a: 'book', b: 'hook', no: 'rake', slot: [688, 476] } ];
+const HATTOP = [601, 200];
+/* what the recogniser often writes when a child (with an Israeli accent) says the word */
+const ACCEPT = { fish:['fish','fishes','fist','fit','fresh','feesh','fiche','phish'], rake:['rake','rakes','rack','wreck','rick','rate','raid','race'], fox:['fox','foxes','foxs','fax','faxes','folks','fogs','fog','fucks','fuck','fux','vox','focks','fock','fawks','faux','fuchs','fooks','fork','forks','fokes','fos','fogs','socks','facts','fx','fxs','fs','f'],
+  hook:['hook','hooks','hooked','hug','huck','hulk','hood','hoop','huk','hok','hawk','hoke','hoek','look','looks','cook','took','hoot','hoof','whoop','who','hooke','hooker'], cat:['cat','cats','kat','cut','kit'], dish:['dish','dishes','this','deesh','dis','ditch','dash','fish dish','tish','diss'], cake:['cake','cakes','kate','keck','kick','cave','case','gate','cape','cak','caked'],
+  box:['box','boxes','bocks','bucks','backs','pox'], book:['book','books','buck'], hat:['hat','hats','that','hut','hot','had','haat','hatt','head'] };
+/* fuzzy match: a heard word counts for the option it is clearly closest to (never for the cat's own question word) */
+function lev(a, b){ const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i]); for (let j = 1; j <= n; j++) d[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1)); return d[m][n]; }
+function nearest(w, opts, avoid, right){
+  if (!w) return null; let best = null, bd = 1;
+  for (const c of [...opts, avoid]) for (const v of (ACCEPT[c] || [c])) { const d = v === w ? 0 : lev(w, v) / Math.max(w.length, v.length); if (d < bd) { bd = d; best = c; } }
+  if (!best || best === avoid) return null;
+  if (bd === 0) return best;
+  /* soft or half-heard speech: a word one sound away from the right answer still counts (fsh, cak, fishy...) */
+  if (best === right && w.length >= 4 && bd <= .25) return best;
+  return (w.length >= 5 && bd <= .2) ? best : null; }
+let round = 0, playing = false, waiting = false, mode = 'click', choice = [], T0 = performance.now(), wob = 1;
+
+/* her pick: Microsoft Mark (US English) in the "playful cat" style; elsewhere the default US voice */
+try { speechSynthesis.getVoices(); } catch(e) {}
+let catQuietAt = 0;   /* when the cat last stopped talking: the microphone ignores what it hears while he talks and just after */
+function catTalking(){ return speechSynthesis.speaking || performance.now() - catQuietAt < 900; }
+function speak(w, done){ try { const u = catVoice(new SpeechSynthesisUtterance(w)); let ok = false; const f = () => { if (!ok) { ok = true; done && done(); } }; u.onend = () => { catQuietAt = performance.now(); f(); }; catQuietAt = performance.now() + 60000; speechSynthesis.cancel(); speechSynthesis.speak(u); setTimeout(() => { if (catQuietAt > performance.now()) catQuietAt = performance.now(); f(); }, 700 + w.length*90); } catch(e) { catQuietAt = 0; done && done(); } }
+function sfx(t, x, y){ const d = document.createElement('div'); d.className = 'sfx'; d.style.left = x+'px'; d.style.top = y+'px'; d.innerHTML = [...t].map((c,i) => `<b style="transform:rotate(${i%2?8:-8}deg) translateY(${(i%3)*6-6}px)">${c}</b>`).join(''); st.appendChild(d); setTimeout(() => d.remove(), 1250); }
+function dots(){ $('dots').innerHTML = PAIRS.map((_, i) => `<i class="${i < round ? 'on' : ''}"></i>`).join(''); }
+
+/* ---- things fall from above and land on him ---- */
+/* where a thing rests on the one under it: the fish lies IN the dish, the cake sits on the rake's teeth */
+const BASE = {};
+const SINK = { fish: 10, cake: 2, fox: 13 };   /* how far a thing settles into the one under it (the cake sits just on the rake, the fox down on the box) */
+function restOn(bn, by, bh, tn, th){
+  const surf = bn === 'dish' ? by - bh*0.08 : bn === 'rake' ? by - bh/2 + 12 : by - bh/2 + 4;
+  return surf - th/2 + (SINK[tn] || 4);
+}
+function drop(name, xy, level, parent, pi, done){
+  const el = document.createElement('div'); el.className = 'it';
+  const im = IMG[name];
+  if (im) { el.innerHTML = `<img src="${im.src}" alt="" style="width:100%;height:100%;display:block">`; el.style.width = im.w+'px'; el.style.height = im.h+'px'; el.style.margin = `${-im.h/2}px 0 0 ${-im.w/2}px`; }
+    el.dataset.pi = pi; el.dataset.lv = level;
+  const OFF = { rake: [-3, 40] }[name] || [0, 0];   /* the rake's handle runs through his left glove, as if he holds it */
+  let x = xy[0] + OFF[0], y = xy[1] + OFF[1];
+  const h = im ? im.h : 60; el.dataset.h = h; el.dataset.nm = name;
+  if (level === 0) BASE[pi] = { x, y, h, name };
+  else if (BASE[pi]) { const b = BASE[pi]; x = b.x; y = restOn(b.name, b.y, b.h, name, h); }
+  else y -= level*58;
+  el.style.left = x+'px'; el.style.top = (y - 760)+'px';
+  el.style.transition = 'top .8s cubic-bezier(.5,0,.55,1.22), transform .5s cubic-bezier(.3,1.6,.5,1)';
+  (parent || $('items')).appendChild(el);
+  requestAnimationFrame(() => requestAnimationFrame(() => el.style.top = y+'px'));
+  setTimeout(() => { el.style.transform = `rotate(${(Math.random()-.5)*12}deg)`; hop(); done && done(); }, 820);
+}
+let hopT = -10, hatOn = 0;
+const HATLAND = { x: 3.84, y: 36.8, r: 0 };
+function hop(){ hopT = performance.now(); }
+
+function nextRound(){
+  const r = PAIRS[round];
+  $('cards').style.display = 'none'; $('ask').style.display = 'none'; $('heard').textContent = '';
+  const ask = () => speak(r.a, () => {
+    choice = Math.random() < .5 ? [r.b, r.no] : [r.no, r.b];
+    $('c0').textContent = choice[0]; $('c1').textContent = choice[1];
+    for (const c of ['c0','c1']) $(c).className = 'card' + (mode === 'click' || DEV_CLICK ? ' click' : '');
+    $('cards').style.display = 'flex'; $('ask').style.display = 'flex';
+    $('ask').innerHTML = (mode === 'mic' ? `<span class="sv">אמרו בקול:</span>&nbsp;מה מתחרז עם <b dir="ltr">${r.a}</b>?` : `לחצו על המילה שמתחרזת עם <b dir="ltr">${r.a}</b>`) + `<svg class="wv l" viewBox="0 0 46 60" aria-hidden="true"><path d="M6 22 Q12 30 6 38"/><path d="M17 14 Q27 30 17 46"/><path d="M28 6 Q42 30 28 54"/></svg><svg class="wv r" viewBox="0 0 46 60" aria-hidden="true"><path d="M6 22 Q12 30 6 38"/><path d="M17 14 Q27 30 17 46"/><path d="M28 6 Q42 30 28 54"/></svg>`;
+    waiting = true;
+    if (mode === 'mic') { startListen(); vuShow(true);
+      const t = performance.now(); let early = null; for (const [ts, w] of recent) if (t - ts < 1500) { const c = nearest(w, choice, r.a, r.b); if (c) early = c; }
+      recent.length = 0; if (early) setTimeout(() => judge(early), 150); }
+  });
+  if (r.own) { hop(); setTimeout(ask, 400); }
+  else drop(r.a, r.slot, 0, null, round, ask);
+}
+function judge(word){
+  if (!waiting) return;
+  const r = PAIRS[round];
+  const okIdx = choice.indexOf(r.b);
+  if (word === r.b) {
+    waiting = false;
+    $('c' + okIdx).classList.add('good');
+    speak(`${r.a}, ${r.b}!`);
+    setTimeout(() => {
+      $('cards').style.display = 'none'; $('ask').style.display = 'none';
+      const land = () => {
+        const p = r.own ? [600, 250] : [r.slot[0], r.slot[1] - 58];
+        sfx('PLOP!', p[0] - 110, p[1] - 120);
+        round++; dots(); wob += .9;
+        setTimeout(() => { if (round >= PAIRS.length) finale(); else setTimeout(nextRound, 600); }, 900);
+      };
+      if (r.own) { hatOn = performance.now(); setTimeout(() => { hop(); land(); }, 520); } else drop(r.b, r.slot, 1, null, round, land);
+    }, 700);
+  } else if (word === r.no) {
+    $('c' + (1 - okIdx)).classList.remove('bad'); void $('c0').offsetWidth; $('c' + (1 - okIdx)).classList.add('bad');
+    sfx('BUMP!', 430, 560); wob += .4;
+  }
+}
+/* DEV ONLY: clicking a word counts as saying it, for quick editing. Set DEV_CLICK to false (or delete these two lines) before submitting */
+const DEV_CLICK = window.DEV;   /* ?dev: click a word instead of saying it */
+for (const c of ['c0','c1']) $(c).addEventListener('click', () => { if (mode === 'click' || DEV_CLICK) judge($(c).textContent); });
+
+/* ---- reading aloud ---- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, listening = false; const recent = [];
+/* ONE recogniser for the whole game: approved once, it keeps listening from word to word (no new prompt each round);
+   between rounds it simply ignores what it hears */
+function startListen(){
+  if (!SR) return toClick('הדפדפן לא מזהה דיבור כאן');
+  listening = true;
+  if (rec) return;
+  try {
+    rec = new SR(); rec.lang = 'en-US'; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 5;
+    rec.onstart = () => $('mic').classList.add('on');
+    rec.onresult = e => {
+      const words = [];
+      for (let i = e.resultIndex; i < e.results.length; i++) for (let j = 0; j < e.results[i].length; j++) words.push(...e.results[i][j].transcript.toLowerCase().split(/\s+/).map(w => /^f\*+/.test(w) ? 'fox' : w.replace(/[^a-z]/g, '')));
+      if (catTalking()) return;
+      const now = performance.now(); words.filter(Boolean).forEach(w => recent.push([now, w])); while (recent.length > 20) recent.shift();
+      if (!waiting) return;
+      const r = PAIRS[round];
+      /* the answer counts the moment it shows up, even as a half-finished (interim) guess; the last word said wins */
+      let hit = null; for (const w of words) { const c = nearest(w, choice, r.a, r.b); if (c === r.b) { hit = c; break; } if (c) hit = c; }
+      if (hit) judge(hit);
+
+    };
+    rec.onerror = ev => { if (['not-allowed','service-not-allowed','audio-capture'].includes(ev.error)) { listening = false; $('heard').textContent = 'המיקרופון לא נפתח. אשרו מיקרופון ונסו שוב'; } };
+    rec.onend = () => { $('mic').classList.remove('on'); if (listening) setTimeout(() => { listening && recGo(); }, 30); };
+    recGo();
+  } catch(e) { $('heard').textContent = 'המיקרופון לא נפתח כאן'; }
+}
+/* the recogniser listens to the microphone track the site already has (approved once), so the browser never asks again;
+   where start(track) is not supported it falls back to the plain start() */
+let recTrack = null, boostTrack = null;
+/* a quiet, normal voice is made louder (gain + a soft limiter) before the recogniser hears it */
+function boosted(t){
+  if (boostTrack && boostTrack.readyState === 'live') return boostTrack;
+  try {
+    const host = (parent !== window && parent.AudioContext) ? parent : window;
+    const ctx = new (host.AudioContext || host.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume();
+    const src = ctx.createMediaStreamSource(new MediaStream([t])), g = ctx.createGain(); g.gain.value = 2.4;
+    const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -14; lim.knee.value = 8; lim.ratio.value = 12; lim.attack.value = .003; lim.release.value = .15;
+    const out = ctx.createMediaStreamDestination(); src.connect(g).connect(lim).connect(out);
+    boostTrack = out.stream.getAudioTracks()[0] || null; return boostTrack || t;
+  } catch(e) { return t; }
+}
+async function recGo(){
+  try { if (!recTrack || recTrack.readyState !== 'live') { const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); recTrack = s.getAudioTracks()[0] || null; } } catch(e) {}
+  if (!rec || !listening) return;
+  try { if (recTrack) { rec.start(boosted(recTrack)); return; } } catch(e) { if (e && e.name === 'InvalidStateError') return; }
+  try { if (recTrack) { rec.start(recTrack); return; } } catch(e) { if (e && e.name === 'InvalidStateError') return; }
+  try { rec.start(); } catch(e) {}
+}
+function stopListen(){ listening = false; vuShow(false); try { rec && rec.abort(); } catch(e) {} rec = null; $('mic').classList.remove('on'); }
+function toClick(msg){ mode = 'click'; stopListen(); $('mic').style.display = 'none'; for (const c of ['c0','c1']) $(c).classList.add('click'); $('heard').textContent = msg; }
+
+
+/* ---- the voice meter: hat stripes on the side, rising with the child's voice ---- */
+/* which "say it out loud" look (1 grow, 2 waves, 3 jumping words); DEV picker bottom-right, remembered */
+let VSTYLE = '4'; try { VSTYLE = new URLSearchParams(location.search).get('voice') || localStorage.getItem('voiceStyle4') || '4'; } catch(e) {}   /* her pick: 4, the pulsing words */
+addEventListener('DOMContentLoaded', () => {});
+(function(){ const d = document.createElement('div'); d.id = 'vpick'; d.innerHTML = 'קול: <button>1</button><button>2</button><button>3</button><button>4</button>';
+  document.body.appendChild(d);
+  const mark = () => d.querySelectorAll('button').forEach(b => b.classList.toggle('cur', b.textContent === VSTYLE)); mark();
+  d.querySelectorAll('button').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); VSTYLE = b.textContent; try { localStorage.setItem('voiceStyle4', VSTYLE); } catch(e) {} mark(); })); })();
+const VUN = 14; $('vu').innerHTML = '<i></i>'.repeat(VUN);
+let vuAn = null, vuBuf = null, vuLv = 0, vuTried = false;
+async function vuStart(){
+  if (vuTried) return; vuTried = true;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    const host = (parent !== window && parent.AudioContext) ? parent : window;
+    const ctx = new (host.AudioContext || host.webkitAudioContext)();
+    if (ctx.state === 'suspended') { try { await ctx.resume(); } catch(e) {} addEventListener('pointerdown', () => ctx.resume(), { once: true }); }
+    const src = ctx.createMediaStreamSource(stream); vuAn = ctx.createAnalyser(); vuAn.fftSize = 1024; src.connect(vuAn);
+    vuBuf = new Float32Array(vuAn.fftSize);
+  } catch(e) { vuAn = null; }
+}
+function vuShow(on){ $('vu').classList.toggle('show', on); if (on) vuStart(); }
+(function vuTick(){
+  let lv = 0;
+  if (vuAn) { vuAn.getFloatTimeDomainData(vuBuf); let r = 0; for (const v of vuBuf) r += v*v; r = Math.sqrt(r/vuBuf.length); lv = Math.min(1, Math.max(0, (r - .012) * 9)); }
+  vuLv = lv > vuLv ? vuLv + (lv - vuLv)*.6 : vuLv*.9;
+  const n = Math.round(vuLv * VUN), bars = $('vu').children, idle = n === 0 && $('vu').classList.contains('show');
+  for (let i = 0; i < VUN; i++) { bars[i].classList.toggle('on', i < n); bars[i].classList.toggle('breathe', idle && i < 2); }
+  $('vu').classList.toggle('loud', n >= VUN - 1);
+  const A = $('ask'); A.dataset.v = VSTYLE; A.style.setProperty('--lv', vuLv.toFixed(3)); A.classList.toggle('quiet', vuLv < .08 && waiting);
+  const k = vuLv > .55 ? 3 : vuLv > .28 ? 2 : vuLv > .08 ? 1 : 0;
+  A.querySelectorAll('.wv').forEach(w => [...w.children].forEach((p, j) => p.classList.toggle('on', j < k)));
+  requestAnimationFrame(vuTick);
+})();
+
+/* ---- the wobble and the hop ---- */
+(function tick(now){
+  const t = (now - T0)/1000;
+  if (playing) {
+    const h = Math.max(0, 1 - (now - hopT)/450);
+    const up = Math.sin(h*Math.PI) * -26 + Math.abs(Math.sin(t*2.6)) * -5;
+    $('cat').style.transform = `translateY(${up}px) rotate(${Math.sin(t*2.2)*wob}deg)`;
+    $('ballw').style.transform = `scale(${1 + (up > -3 ? .04 : 0)}, ${1 - (up > -3 ? .05 : 0)}) rotate(${Math.sin(t*1.5)*3}deg)`;
+    const hw = $('hatw');
+    if (!hatOn) { hw.style.visibility = 'hidden'; }
+    else {
+      hw.style.visibility = 'visible';
+      const f = Math.min(1, (now - hatOn)/700), y0 = -560;
+      let y;
+      if (f < .72) { const g = f/.72; y = y0 + (HATLAND.y - y0)*g*g; }
+      else { const g = (f - .72)/.28; y = HATLAND.y - Math.sin(g*Math.PI)*14; }
+      const r = f < .72 ? 25 - (25 - HATLAND.r)*(f/.72) : HATLAND.r;
+      hw.style.transform = `translate(${HATLAND.x}px,${y}px) rotate(${r}deg)`;
+    }
+  }
+  requestAnimationFrame(tick);
+})(performance.now());
+
+/* ---- the ending: he did it. calm down, set everything on the floor, hop off ---- */
+function finale(){
+  $('cards').style.display = 'none'; $('ask').style.display = 'none'; $('heard').textContent = ''; $('heard').style.display = 'none'; stopListen();
+  setTimeout(() => {
+    $('say').classList.add('on'); speak('Look at me!');
+    let n = 0; const hops = setInterval(() => { hop(); if (++n >= 6) clearInterval(hops); }, 520); hop();
+    setTimeout(() => { $('say').classList.remove('on'); calmDown(); }, 3400);
+  }, 500);
+}
+/* the way out of stage 1: after TA-DA he gives one big hop on the floor, and as he lands the blue floor rises and fills the screen;
+   game 2's sky is the same blue, so the site simply carries on in it (no "stage done" card) */
+const FLOOR_BLUE = FLOORC || '#2C6ABB';
+function floodOut(){
+  $('say').classList.remove('on');
+  $('cat').animate([
+    { transform: 'translate(-250px,86px) rotate(0deg)' },
+    { transform: 'translate(-250px,96px) rotate(0deg) scaleY(.9)', offset: .15 },
+    { transform: 'translate(-250px,-70px) rotate(-4deg)', offset: .55 },
+    { transform: 'translate(-250px,98px) rotate(0deg) scaleY(.9)', offset: .9 },
+    { transform: 'translate(-250px,86px) rotate(0deg)' } ], { duration: 900, easing: 'ease-in-out', fill: 'forwards' });
+  setTimeout(() => sfx('BOING!', 260, 480), 120);
+  /* as he jumps, the whole screen slides up; inside the site the parent lifts this game and game 2 (kites and all) together */
+  setTimeout(() => {
+    let lifted = false; try { lifted = parent !== window && typeof parent.__rise === 'function' && parent.__rise(); } catch(e) {}
+    if (lifted) return;
+    document.documentElement.style.background = FLOORC;
+    const B = document.body; B.style.transition = 'transform 1.2s cubic-bezier(.55,0,.35,1)'; B.style.willChange = 'transform';
+    void B.offsetWidth; B.style.transform = `translateY(${-innerHeight - 20}px)`;
+    setTimeout(() => { try { parent.postMessage({ rhyme: 'done', stars: 3, flood: FLOOR_BLUE }, '*'); } catch(e) {} }, 1250);
+  }, 150);
+}
+function calmDown(){
+  const w0 = wob, t0 = performance.now();
+  (function calm(now){ const f = Math.min(1, (now - t0)/1400); wob = w0*(1 - f); if (f < 1) requestAnimationFrame(calm); else tidy(); })(t0);
+}
+function tidy(){
+  playing = false;
+  $('cat').style.transform = 'none'; $('ballw').style.transform = 'none';
+  document.querySelectorAll('.tag').forEach(t => { t.style.transition = 'opacity .4s'; t.style.opacity = 0; });
+  const sr = st.getBoundingClientRect();
+  /* he clears each pile from the top down (the fox before the box, the cake before the rake) and puts every thing
+     down on its own spot on the floor, spread out in two loose rows */
+  const its = [...document.querySelectorAll('.it')];
+  const lift = el => { const r = el.getBoundingClientRect(); el.style.transition = 'none';
+    el.style.left = ((r.left + r.width/2 - sr.left)/K) + 'px'; el.style.top = ((r.top + r.height/2 - sr.top)/K) + 'px';
+    el.style.zIndex = 25; st.appendChild(el); void el.offsetWidth; };
+  const move = (el, x, y, z) => { el.style.transition = 'left .6s ease-in-out, top .6s cubic-bezier(.4,-.6,.6,1), transform .6s';
+    el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.transform = `rotate(${(Math.random() - .5)*8}deg)`; el.style.zIndex = z; hop(); };
+  const order = [];
+  [...new Set(its.map(e => e.dataset.pi))].sort((p, q) => p - q).forEach(pi =>
+    its.filter(e => e.dataset.pi === pi).sort((p, q) => q.dataset.lv - p.dataset.lv).forEach(e => order.push(e)));
+  const SPOTS = [[772, 770], [818, 808], [866, 772], [912, 808], [960, 770], [1006, 808], [1052, 772], [1072, 812]];
+  let tt = 300;
+  order.forEach((el, i) => { const sp = SPOTS[i % SPOTS.length];
+    setTimeout(() => { lift(el); const h = +el.dataset.h || 60; move(el, sp[0], sp[1] - h/2, sp[1] > 790 ? 27 : 25); }, tt); tt += 380; });
+  const T = tt + 600;
+  setTimeout(() => {
+    try { if (parent !== window) parent.postMessage({ rhyme: 'soon' }, '*'); } catch(e) {}   /* the site starts loading game 2 under the floor */
+    speak('Look at me now!');
+    $('cat').animate([
+      { transform: 'translate(0,0) rotate(0deg)' },
+      { transform: 'translate(-40px,12px) rotate(0deg) scaleY(.94)', offset: .15 },
+      { transform: 'translate(-140px,-150px) rotate(-6deg)', offset: .5 },
+      { transform: 'translate(-250px,96px) rotate(0deg) scaleY(.95)', offset: .85 },
+      { transform: 'translate(-250px,86px) rotate(0deg)' } ], { duration: 1400, easing: 'ease-in-out', fill: 'forwards' });
+    $('ballw').animate([{ transform: 'none' }, { transform: 'translateX(40px) rotate(40deg)' }, { transform: 'translateX(30px) rotate(28deg)' }], { duration: 1600, delay: 150, easing: 'ease-out', fill: 'forwards' });
+    setTimeout(() => {
+      $('say').innerHTML = 'TA-DA!'; $('say').classList.add('tada'); requestAnimationFrame(() => $('say').classList.add('on'));
+      $('cat').animate([{ transform: 'translate(-250px,86px) rotate(0deg)' }, { transform: 'translate(-250px,92px) rotate(10deg)' }, { transform: 'translate(-250px,86px) rotate(0deg)' }], { duration: 900, delay: 200, fill: 'forwards' });
+      setTimeout(() => {
+        if (parent !== window) { floodOut(); return; }   /* inside the site: one more hop, and the blue floor rises into game 2 */
+        const o = document.createElement('div'); o.className = 'over end';
+        o.innerHTML = `<div class="card2"><h1>Look at me now!</h1><p>הוא לא נפל! ירד מהכדור בזהירות וסידר הכל על הרצפה.<br>קראתם בקול את כל חמשת החרוזים של היום.</p><button class="btn">עוד פעם!</button></div>`;
+        st.appendChild(o);
+        o.querySelector('button').addEventListener('click', () => { o.remove(); reset(); begin(); });
+      }, 1300);
+    }, 1450);
+  }, T);
+}
+function reset(){
+  document.querySelectorAll('.it, .tag').forEach(e => e.remove());
+  round = 0; wob = 1;
+  $('say').className = ''; $('say').innerHTML = 'LOOK AT<br>me!';
+  for (const id of ['cat','ballw']) { $(id).getAnimations().forEach(a => a.cancel()); $(id).style.transition = 'none'; }
+}
+function begin(){ playing = true; dots(); setTimeout(nextRound, 700); }
+
+/* ---- the child's face ---- */
+async function startFace(){
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 960 }, height: { ideal: 720 }, facingMode: 'user' }, audio: false }); }
+  catch(e) { $('fph').textContent = 'אין מצלמה כאן'; return; }
+  const v = $('vid'); v.srcObject = stream; await v.play();
+  let fd;
+  try {
+    const mp = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14');
+    const fs = await mp.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+    const opts = d => ({ baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite', delegate: d }, runningMode: 'VIDEO' });
+    try { fd = await mp.FaceDetector.createFromOptions(fs, opts('GPU')); } catch(_) { fd = await mp.FaceDetector.createFromOptions(fs, opts('CPU')); }
+  } catch(e) { fd = null; }
+  $('fph').style.display = 'none';
+  const cx = $('fc').getContext('2d'), VW = v.videoWidth || 960, VH = v.videoHeight || 720;
+  let box = { x: VW/2 - VH*.3, y: VH*.15, s: VH*.6 }, lastT = -1;
+  (function loop(){
+    if (v.currentTime !== lastT) {
+      lastT = v.currentTime;
+      if (fd) {
+        const r = fd.detectForVideo(v, performance.now());
+        const d = r.detections && r.detections[0];
+        if (d) { const b = d.boundingBox, s = Math.max(b.width, b.height) * 1.55; const nx = b.originX + b.width/2 - s/2, ny = b.originY + b.height/2 - s/2 - b.height*.12; box = { x: box.x*.6 + nx*.4, y: box.y*.6 + ny*.4, s: box.s*.6 + s*.4 }; }
+      }
+      cx.save(); cx.clearRect(0, 0, 192, 192); cx.translate(192, 0); cx.scale(-1, 1);
+      cx.drawImage(v, box.x, box.y, box.s, box.s, 0, 0, 192, 192); cx.restore();
+    }
+    requestAnimationFrame(loop);
+  })();
+}
+
+/* no start screen: the cat invites you in, and the game begins */
+mode = SR ? 'mic' : 'click'; $('mic').style.display = 'none';
+/* no camera here any more: the cat keeps his own face */
+/* arriving through the door: first only the cat and the floor, then the rest fades in */
+st.classList.add('arrive');
+/* through the door the room is empty; then the ball rolls in and the cat leaps onto it */
+function arrive(){
+  $('cat').style.visibility = ''; $('ballw').style.visibility = ''; const sh1 = document.querySelector('#rig > .sp'); if (sh1) sh1.style.visibility = '';
+const shd = document.querySelector('#rig > .sp');
+const ease = 'cubic-bezier(.2,.8,.3,1)';
+$('ballw').animate([{ translate: '760px 0', rotate: '300deg' }, { translate: '-18px 0', rotate: '-8deg', offset: .8 }, { translate: '0 0', rotate: '0deg' }], { duration: 900, delay: 250, easing: ease, fill: 'backwards' });
+if (shd) shd.animate([{ translate: '760px 0', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 760, delay: 250, easing: ease, fill: 'backwards' });
+$('cat').animate([
+  { translate: '-560px -760px', rotate: '-30deg', scale: '1 1' },
+  { translate: '-200px -330px', rotate: '-12deg', scale: '1 1', offset: .55 },
+  { translate: '0 14px', rotate: '0deg', scale: '1.07 .9', offset: .82 },
+  { translate: '0 -10px', rotate: '0deg', scale: '.97 1.04', offset: .92 },
+  { translate: '0 0', rotate: '0deg', scale: '1 1' } ], { duration: 950, delay: 900, easing: 'cubic-bezier(.35,0,.5,1)', fill: 'backwards' });
+setTimeout(() => sfx('BOING!', 640, 470), 1690);
+setTimeout(() => { st.classList.remove('arrive'); begin(); }, 2100);
+}
+/* inside the site the room loads early behind the hat's door (so the doorway never shows an empty white page);
+   the ball and the cat come in only when the door opens */
+if ((function(){ try { const f = window.frameElement; return !!(f && (f.name === 'pre' || f.dataset.pre === '1')); } catch(e) { return false; } })()) {
+  $('cat').style.visibility = 'hidden'; $('ballw').style.visibility = 'hidden'; const sh0 = document.querySelector('#rig > .sp'); if (sh0) sh0.style.visibility = 'hidden';
+  addEventListener('message', function go(e){ if (e.data && e.data.go) { removeEventListener('message', go); arrive(); } });
+} else arrive();
+dots();
+}

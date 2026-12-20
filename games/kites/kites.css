@@ -1,0 +1,100 @@
+/* VOICE playful, hand drawn, built from the user's own Procreate layers
+   IDEA pull the kite down to you: drag with the mouse, or close your hand and pull in front of the camera
+   PICTURE her two kites on her flat blue sky, shirts hanging on live strings, red hands below
+   COLOUR her blue #3F6BB4, red #C62A20, white, ink
+   TYPE Gochi Hand for words, Grandstander for sound words, Frank Ruhl Libre for Hebrew */
+:root{color-scheme:light;--sky:#2c6abb;--red:#C62A20;--ink:#0A0A0B}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--sky);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#st{position:absolute;left:0;top:0;width:935px;height:728px;transform-origin:0 0;overflow:hidden;background:var(--sky);font-family:'FrankG',serif;color:#fff}
+#st img{position:absolute;display:block;pointer-events:none}
+.bsd{position:absolute;top:8px;right:14px;margin:0;font-size:13px;z-index:50}
+.half{position:absolute;top:0;bottom:0;width:50%;cursor:grab;z-index:1}
+.half.on{cursor:grabbing}
+.kite,.shirt{position:absolute;left:0;top:0;width:935px;height:728px;pointer-events:none;z-index:3}
+.shirt{width:0;height:0;z-index:4}
+.item{position:absolute;width:50px;height:50px;overflow:visible}
+.mic{position:absolute;display:flex;align-items:center;gap:6px;height:40px;padding:0 12px 0 6px;border-radius:20px 24px 18px 22px;border:3px solid var(--ink);background:#fff;color:var(--ink);font-family:'FrankG',serif;font-size:28px;line-height:1;cursor:pointer;box-shadow:3px 3px 0 var(--ink);pointer-events:auto;direction:ltr;white-space:nowrap}
+.win .mic{background:#FFE15A}
+#strings{position:absolute;inset:0;z-index:2;pointer-events:none}
+.hand{z-index:5;transition:transform .25s,opacity .3s}
+#word{position:absolute;left:50%;top:600px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;direction:ltr;z-index:6}
+#word b{font-family:'FrankG',serif;font-weight:400;font-size:76px;line-height:1;color:#fff;-webkit-text-stroke:1.5px var(--ink);text-shadow:4px 4px 0 var(--ink)}
+.say{width:50px;height:50px;border-radius:50%;border:3px solid var(--ink);background:#fff;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.hint{position:absolute;top:470px;width:120px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:16px;font-weight:900;text-align:center;line-height:1.15;pointer-events:none;z-index:6;transition:opacity .4s}
+.hint svg{animation:pull 1.3s ease-in-out infinite}
+@keyframes pull{0%{transform:translateY(-10px);opacity:0}40%{opacity:1}100%{transform:translateY(16px);opacity:0}}
+.hide{opacity:0}
+.sfx{position:absolute;z-index:30;pointer-events:none;white-space:nowrap;animation:sfx 1.1s ease-out forwards;direction:ltr}
+.sfx b{display:inline-block;font-family:'Luckiest',sans-serif;font-weight:400;font-size:80px;line-height:1;color:var(--red);-webkit-text-stroke:3px #fff;paint-order:stroke fill;text-shadow:4px 5px 0 var(--ink)}
+@keyframes sfx{0%{transform:scale(.2);opacity:0}25%{transform:scale(1.15);opacity:1}70%{transform:scale(1);opacity:1}100%{transform:translateY(-30px);opacity:0}}
+/* same spot in all three games (her pick): top-left, outside the scaled stage */ #top{position:fixed;top:24px;left:5.7vw;z-index:60;display:flex;gap:8px;direction:ltr}
+#top i{width:22px;height:22px;border-radius:50%;border:3px solid #fff;display:block}
+#top i.on{background:#FFE15A;border-color:var(--ink)}#top i.now{background:#fff}
+.over{position:absolute;inset:0;z-index:40;background:rgba(63,107,180,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+.over h1{margin:0;font-family:'Luckiest',sans-serif;font-weight:400;font-size:84px;line-height:1;color:#fff;-webkit-text-stroke:2px var(--ink);text-shadow:5px 5px 0 var(--ink);direction:ltr}
+.over p{margin:0;font-size:23px;font-weight:700;max-width:660px;line-height:1.4}
+.row{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.btn{min-height:58px;border:4px solid var(--ink);border-radius:20px 26px 18px 24px;padding:6px 30px;font-family:'FrankG',serif;font-weight:900;font-size:24px;cursor:pointer;background:var(--red);color:#fff;box-shadow:6px 6px 0 var(--ink)}
+.btn.w{background:#fff;color:var(--ink)}
+.btn:active{transform:translate(4px,4px);box-shadow:2px 2px 0 var(--ink)}
+.eye{position:absolute;top:520px;width:150px;display:none;flex-direction:column;align-items:center;gap:4px;z-index:45;font-size:16px;font-weight:900}
+.eye.on{display:flex}
+.eye canvas{width:150px;height:150px;border-radius:50%;border:5px solid rgba(255,255,255,.55);background:#2c4f8a;box-shadow:4px 4px 0 var(--ink);transition:border-color .15s,transform .15s}
+.eye.seen canvas{border-color:#fff}
+.eye.grab canvas{border-color:#FFE15A;transform:scale(1.06)}
+.eye.pull canvas{border-color:#C62A20}
+.tut{bottom:auto;height:510px;justify-content:flex-start;padding-top:26px;gap:10px}
+.tut h2{margin:0;font-size:36px;font-weight:900}
+.demo{display:flex;align-items:center;gap:20px;direction:rtl}
+.demo svg{background:#fff;border:4px solid var(--ink);border-radius:26px;box-shadow:5px 5px 0 var(--ink)}
+.dh{transform-origin:150px 110px;animation:dh 3s ease-in-out infinite}
+@keyframes dh{0%{transform:scale(.8)}30%{transform:scale(1.15)}45%{transform:scale(1.15)}85%{transform:scale(.7)}100%{transform:scale(.8)}}
+.open{animation:op 3s steps(1) infinite}.fist{animation:fi 3s steps(1) infinite}
+@keyframes op{0%{opacity:1}38%{opacity:0}92%{opacity:1}}@keyframes fi{0%{opacity:0}38%{opacity:1}92%{opacity:0}}
+.steps{margin:0;padding:0 22px 0 0;text-align:right;font-size:21px;font-weight:700;line-height:1.5}
+.steps li{opacity:.45;animation:hl 3s infinite}.steps .s2{animation-name:hl2}.steps .s3{animation-name:hl3}
+@keyframes hl{0%,32%{opacity:1}33%,100%{opacity:.4}}@keyframes hl2{0%,36%{opacity:.4}38%,52%{opacity:1}54%,100%{opacity:.4}}@keyframes hl3{0%,54%{opacity:.4}56%,90%{opacity:1}92%,100%{opacity:.4}}
+.chk{list-style:none;margin:0;padding:0;display:flex;gap:16px;font-size:19px;font-weight:900}
+.chk li{background:rgba(10,10,11,.35);border-radius:14px;padding:4px 12px}
+.chk li::before{content:"○ "}.chk li.ok{background:#FFE15A;color:var(--ink)}.chk li.ok::before{content:"✓ "}
+#tutMsg{font-size:19px!important;min-height:2.8em}
+.btn:disabled{opacity:.45;cursor:default}
+#camBtn{position:absolute;left:12px;top:10px;z-index:21;min-height:32px;font-size:15px;padding:2px 12px;border-width:3px;box-shadow:3px 3px 0 var(--ink)}
+@media (prefers-reduced-motion:reduce){.hint svg{animation:none}}
+
+}) format('woff2')}
+}) format('opentype');font-weight:400}
+}) format('opentype');font-weight:700 900}
+.over.start2{background:#74C4EA;gap:20px}
+html:has(#start:not([style*="none"])) body,html:has(#prac:not([style*="none"])) body{background:#74C4EA}
+.over.start2 .kick{margin:0;font-family:'FrankG',serif;font-weight:700;font-size:22px;background:#0A0A0B;color:#fff;border-radius:999px;padding:3px 18px 5px;max-width:none}
+.over.start2 h1{margin:0;font-family:'Luckiest',sans-serif;font-weight:400;font-size:92px;line-height:1;color:#fff;-webkit-text-stroke:5px #0A0A0B;paint-order:stroke fill;text-shadow:-1px 1px 0 #0A0A0B,-2px 2px 0 #0A0A0B,-3px 3px 0 #0A0A0B,-4px 4px 0 #0A0A0B,-5px 5px 0 #0A0A0B,-6px 6px 0 #0A0A0B,-7px 7px 0 #0A0A0B,-8px 8px 0 #0A0A0B,-9px 9px 0 #0A0A0B;direction:ltr}
+.how2{list-style:none;margin:6px 0 4px;padding:20px 32px;background:#FBF8F1;border:5px solid #0A0A0B;border-radius:26px 34px 24px 30px;display:flex;flex-direction:column;gap:12px;counter-reset:n;min-width:520px;direction:rtl}
+.how2 li{counter-increment:n;display:flex;align-items:center;gap:14px;font-family:'FrankG',serif;font-weight:400;font-size:26px;line-height:1.25;color:#0A0A0B;text-align:right}
+.how2 li::before{content:counter(n);flex:none;width:40px;height:40px;border-radius:50%;background:#CE2C21;color:#fff;border:3px solid #0A0A0B;font-family:'Luckiest',sans-serif;font-size:23px;display:flex;align-items:center;justify-content:center;padding-top:4px;box-sizing:border-box}
+.over.start2 .btn{font-family:'FrankG',serif;font-weight:700;background:#0A0A0B;color:#fff;box-shadow:-6px 6px 0 #FBF8F1,-6px 6px 0 3px #0A0A0B}
+.over.start2 .btn.w{background:#FBF8F1;color:#0A0A0B}
+.over.start2.tut{height:520px;bottom:auto;justify-content:flex-start;padding-top:18px;gap:10px;border-bottom:5px solid #0A0A0B}
+.tut .demo{background:#FBF8F1;border:5px solid #0A0A0B;border-radius:24px 30px 22px 28px;padding:8px 20px;gap:12px}
+.tut .demo svg{width:170px;height:108px;border:0;box-shadow:none;background:none}
+.tut .steps{color:#0A0A0B;font-family:'FrankG',serif;font-size:21px}
+.how2.tchk{flex-direction:row;gap:18px;padding:10px 18px;min-width:0;margin:0}
+.how2.tchk li{font-size:20px;opacity:.6}
+.how2.tchk li::before{width:32px;height:32px;font-size:18px}
+.how2.tchk li.ok{opacity:1;font-weight:700}
+.how2.tchk li.ok::before{content:'✓';background:#FFE15A;color:#0A0A0B;font-family:'FrankG',serif;font-weight:700;padding-top:0}
+#tutMsg{margin:0;background:#0A0A0B;color:#fff;border-radius:999px;padding:4px 18px 6px;font-family:'FrankG',serif;font-size:19px!important;min-height:0!important;max-width:none}
+.over.start2 .btn:disabled{opacity:.45;cursor:default}
+.srow{display:flex;gap:22px;align-items:stretch;direction:rtl}
+.srow .how2{min-width:0;width:400px;margin:0}
+.sdemo{background:#FBF8F1;border:5px solid #0A0A0B;border-radius:24px 30px 22px 28px;padding:0 10px 10px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.sdemo svg{display:block}
+.sdemo .steps{margin:0;padding:0 18px 0 0;color:#0A0A0B;font-family:'FrankG',serif;font-size:19px;line-height:1.35}
+#camBtn{display:none!important}
+#kc{position:absolute;left:50%;top:58px;z-index:22;transform:translateX(-50%) scale(.4);opacity:0;display:flex;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;min-width:339px;height:57px;background:#fff;border:3px solid #0A0A0B;border-radius:999px;box-shadow:5px 7px 0 #0A0A0B;padding:0 26px 3px;transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .25s;pointer-events:none;direction:rtl}
+#kc.on{transform:translateX(-50%);opacity:1}
+#kc .kd{display:none}
+#kc.demo .kd{display:block}
+#kc .kd svg{width:150px;height:95px;display:block}
+#kct{margin:0;font-family:'FrankG',serif;font-weight:400;font-size:24px;color:#0A0A0B;white-space:nowrap}

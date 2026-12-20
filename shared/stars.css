@@ -1,0 +1,5 @@
+/* progress = her ball star, top centre, the same in all three games; בס"ד pinned to the top-right corner */
+#dots,#top,#score{position:fixed!important;top:12px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;display:flex!important;gap:4px!important;z-index:60!important}
+#dots i,#top i,#score i{width:34px!important;height:32px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:url(../assets/ui/star-empty.png) center/contain no-repeat!important}
+#dots i.on,#top i.on,#score i.on{background-image:url(../assets/ui/star-full.png)!important}
+.bsd{position:fixed!important;top:4px!important;right:6px!important;left:auto!important;margin:0!important;z-index:999!important}

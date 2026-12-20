@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<script src="../../shared/game-frame.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>חרוזי עפיפונים</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Grandstander:wght@900&family=Frank+Ruhl+Libre:wght@700;900&display=swap">
+<link rel="stylesheet" href="../../shared/fonts.css">
+<link rel="stylesheet" href="../../shared/stars.css">
+<link rel="stylesheet" href="kites.css">
+</head>
+<body>
+<div id="top"></div>
+<div id="st">
+<p class="bsd">בס״ד</p>
+<div class="half" id="hL" style="left:0" aria-label="עפיפון 1"></div>
+<div class="half" id="hR" style="right:0" aria-label="עפיפון 2"></div>
+<svg id="strings" width="935" height="728" viewBox="0 0 935 728" aria-hidden="true"><path id="sL" fill="none" stroke="#0A0A0B" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path id="sR" fill="none" stroke="#0A0A0B" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div class="kite" id="kL"><img src="img/kiteL.png" alt="" style="left:52px;top:70px;width:195px;height:372px"><img src="img/badge1.png" alt="" style="left:235px;top:106px;width:81px;height:78px"></div>
+<div class="kite" id="kR"><img src="img/kiteR.png" alt="" style="left:703px;top:58px;width:195px;height:372px"><img src="img/badge2.png" alt="" style="left:633px;top:112px;width:81px;height:79px"></div>
+<div class="shirt" id="shL"><div style="position:absolute;left:-93px;top:0"><img src="img/shirtL.png" alt="" style="left:0px;top:0px;width:126px;height:159px"></div><svg class="item" id="itL" viewBox="0 0 100 100" style="left:-61px;top:83px" aria-hidden="true"></svg><button class="mic" data-s="L" style="left:-86px;top:164px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0A0A0B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg><span id="wL"></span></button></div>
+<div class="shirt" id="shR"><div style="position:absolute;left:-32px;top:0"><img src="img/shirtR.png" alt="" style="left:0px;top:0px;width:126px;height:159px"></div><svg class="item" id="itR" viewBox="0 0 100 100" style="left:11px;top:83px" aria-hidden="true"></svg><button class="mic" data-s="R" style="left:-6px;top:164px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0A0A0B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg><span id="wR"></span></button></div>
+<div id="hdL" class="hand"><img src="img/handL2.png" alt="" style="left:245px;top:640px;width:60px;height:88px"></div><div id="hdR" class="hand"><img src="img/handR2.png" alt="" style="left:630px;top:640px;width:60px;height:88px"></div>
+<img src="img/bar.png" alt="" style="left:395px;top:679px;width:143px;height:7px">
+<div id="word"><b id="target"></b><button class="say" id="say" style="display:none" aria-label="השמעת המילה"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0A0A0B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg></button></div>
+<video id="vid" playsinline muted style="display:none"></video>
+<canvas id="hcv" width="1870" height="1456" style="position:absolute;left:0;top:0;width:935px;height:728px;z-index:5;pointer-events:none"></canvas>
+
+<div class="over start2 tut" id="tut" style="display:none">
+  <p class="kick">רגע לפני שמתחילים: אימון עם הידיים</p>
+  <h1 style="font-size:58px">Hands Up!</h1>
+  <div class="demo"><svg width="300" height="190" viewBox="0 0 300 190" aria-hidden="true">
+    <g class="dh"><g class="open"><path d="M150 168 Q112 166 108 128 L104 70 Q104 60 113 60 Q121 60 122 70 L124 104 L124 46 Q124 36 133 36 Q142 36 142 46 L143 100 L145 38 Q145 28 154 28 Q163 28 163 38 L163 100 L166 48 Q166 38 175 38 Q184 38 184 48 L183 118 L196 96 Q202 86 211 91 Q219 96 213 106 L190 150 Q178 168 150 168 Z" fill="#C62A20" stroke="#0A0A0B" stroke-width="5" stroke-linejoin="round"/></g>
+    <g class="fist"><path d="M114 150 Q104 112 116 92 Q124 80 140 82 L182 84 Q198 86 198 104 Q198 120 186 124 Q196 132 190 148 Q184 166 150 168 Q122 168 114 150 Z" fill="#C62A20" stroke="#0A0A0B" stroke-width="5" stroke-linejoin="round"/><path d="M126 104 Q140 98 150 104 Q160 98 172 104 M128 122 L180 122 M118 110 Q108 124 124 134" fill="none" stroke="#0A0A0B" stroke-width="3" stroke-linecap="round"/></g></g>
+  </svg>
+  <ol class="steps"><li class="s1">פתחו יד ושלחו אותה קדימה, אל המצלמה</li><li class="s2">סגרו אגרוף, כאילו תפסתם את החוט</li><li class="s3">משכו אחורה, אליכם</li></ol></div>
+  <ol class="how2 tchk"><li id="c1">רואה את יד שמאל</li><li id="c2">רואה את יד ימין</li><li id="c3">משיכה ראשונה של חוט</li></ol>
+  <p id="tutMsg">הרימו את שתי הידיים מול המצלמה. הן יופיעו למטה כמו ציור, מחזיקות את החוטים.</p>
+  <div class="row"><button class="btn" id="tutGo" disabled>מתחילים!</button><button class="btn w" id="tutSkip">דלגו על האימון</button></div>
+</div>
+<div id="kc"><div class="kd"><svg width="300" height="190" viewBox="0 0 300 190" aria-hidden="true">
+    <g class="dh"><g class="open"><path d="M150 168 Q112 166 108 128 L104 70 Q104 60 113 60 Q121 60 122 70 L124 104 L124 46 Q124 36 133 36 Q142 36 142 46 L143 100 L145 38 Q145 28 154 28 Q163 28 163 38 L163 100 L166 48 Q166 38 175 38 Q184 38 184 48 L183 118 L196 96 Q202 86 211 91 Q219 96 213 106 L190 150 Q178 168 150 168 Z" fill="#C62A20" stroke="#0A0A0B" stroke-width="5" stroke-linejoin="round"/></g>
+    <g class="fist"><path d="M114 150 Q104 112 116 92 Q124 80 140 82 L182 84 Q198 86 198 104 Q198 120 186 124 Q196 132 190 148 Q184 166 150 168 Q122 168 114 150 Z" fill="#C62A20" stroke="#0A0A0B" stroke-width="5" stroke-linejoin="round"/><path d="M126 104 Q140 98 150 104 Q160 98 172 104 M128 122 L180 122 M118 110 Q108 124 124 134" fill="none" stroke="#0A0A0B" stroke-width="3" stroke-linecap="round"/></g></g>
+  </svg></div><p id="kct"></p></div>
+</div>
+
+<script src="../../shared/dev.js"></script>
+<script src="../../shared/cat-voice.js"></script>
+<script src="kites.js"></script>
+</body>
+</html>

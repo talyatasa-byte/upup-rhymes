@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>I know some good games</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Grandstander:wght@900&family=Frank+Ruhl+Libre:wght@700;900&display=swap">
+<link rel="stylesheet" href="shared/fonts.css">
+<link rel="stylesheet" href="css/home.css">
+</head>
+<body>
+<div id="home">
+<p class="bsd">בס״ד</p>
+<div id="hat">
+  <div id="inside" style="left:38.404%;top:56.316%;width:21.064%;height:25.888%"></div>
+  <img src="assets/hat/hat.png" alt="" style="left:0;top:0;width:100%;height:100%">
+  <p class="ht" id="tease"><span>I</span> <span>know</span> <span>some</span><br><span>good</span> <span>games</span><br><span>we</span> <span>could</span> <span>play</span></p>
+  <button id="hit" aria-label="לפתוח את הדלת ולהתחיל" style="left:38.404%;top:56.316%;width:21.064%;height:25.888%"></button>
+  <!-- static side lines sit UNDER the door, so the knock-pulse covers their ends instead of showing nubs -->
+  <img id="de" src="assets/hat/door-side-lines.png" alt="" style="left:30.319%;top:55.428%;width:40.160%;height:28.289%">
+  <img id="df" src="assets/hat/door-frame.png" alt="" style="left:30.319%;top:55.428%;width:40.160%;height:28.289%">
+  <div id="dcw" style="left:30.319%;top:55.428%;width:40.160%;height:28.289%;pointer-events:none"><img id="dc" src="assets/hat/door-closed.png" alt="" style="position:absolute;left:0;top:0;width:100%;height:100%"></div>
+  <img id="do" src="assets/hat/door-open-frame.png" alt="" style="left:29.255%;top:54.605%;width:40.957%;height:29.112%">
+  <img id="dol" src="assets/hat/door-open-leaf.png" alt="" style="left:29.255%;top:54.605%;width:40.957%;height:29.112%">
+  <div id="glow" style="left:42.314%;top:70.938%"></div>
+</div>
+</div>
+
+<div id="play">
+  <iframe id="fr" title="משחק" allow="camera; microphone; autoplay"></iframe>
+  <button id="homeBtn" aria-label="לעמוד הבית"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0A0A0B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg></button>
+  <div id="jump"><button data-g="0" aria-label="משחק 1">1</button><button data-g="1" aria-label="משחק 2">2</button><button data-g="2" aria-label="משחק 3">3</button><button id="jumpEnd" aria-label="מסך הסיום" style="font-size:11px">סוף</button></div>
+</div>
+<div id="next"><div class="card" id="nextCard"></div></div>
+<div id="teaser" aria-hidden="true"></div>
+<div id="end" aria-live="polite"><div class="sps"></div>
+  <img class="ecat" data-k="cat" src="assets/end/cat-goodbye.webp" alt="החתול בכובע נפרד לשלום">
+  <div class="et fint" data-k="title">That is that!</div>
+  <div class="es es1" data-k="he"><span class="fins">נתראה מחר!</span></div>
+  <div id="edbar"><button data-a="edit">✎ עריכה</button>
+    <span class="grp"><button data-a="smaller" title="להקטין">−</button><button data-a="bigger" title="להגדיל">+</button></span>
+    <span class="grp"><button data-a="alignX" title="מיישר את המרכזים של החלקים שנבחרו אחד מעל השני">יישור מרכז ↕</button><button data-a="alignY" title="מיישר את החלקים שנבחרו לאותו גובה">יישור גובה ↔</button><button data-a="centerX" title="מרכז את מה שנבחר באמצע המסך">אמצע המסך</button></span>
+    <span class="grp"><button data-a="flip" title="כל פס אדום הופך ללבן ולהפך">הפוך פסים</button></span>
+    <span class="grp"><button data-a="save">שמירה</button><button data-a="copy">העתקת מיקומים</button><button data-a="reset">איפוס</button></span>
+    <span class="hint">לחיצה על חלק בוחרת אותו (Shift לבחירת כמה) · גרירה מזיזה · גלגלת או +/− משנים גודל · חצים מזיזים בעדינות · לחיצה על פס מחליפה את הצבע שלו</span></div>
+  <button class="eh" aria-label="חזרה למסך הבית"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0A0A0B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg></button>
+</div>
+
+<script src="shared/dev.js"></script>
+<script src="shared/cat-voice.js"></script>
+<script src="js/home.js"></script>
+</body>
+</html>

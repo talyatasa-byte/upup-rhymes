@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<script src="../../shared/game-frame.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Up Up with the Cat</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Grandstander:wght@900&family=Frank+Ruhl+Libre:wght@700;900&display=swap">
+<link rel="stylesheet" href="../../shared/fonts.css">
+<link rel="stylesheet" href="../../shared/stars.css">
+<link rel="stylesheet" href="cat.css">
+</head>
+<body>
+<div id="dots"></div>
+<div id="ext" aria-hidden="true"></div>
+<div id="st">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><line x1="0" y1="0" x2="0" y2="6" stroke="#0A0A0B" stroke-width="1.3"/></pattern></defs></svg>
+<p class="bsd">בס״ד</p>
+<div id="rig">
+<img class="sp" src="img/shadow.webp" alt="" style="left:490px;top:728px;width:164px;height:58px">
+<div id="ballw"><img class="sp" src="img/ball.webp" alt="" style="left:512px;top:631px;width:124px;height:123px"></div>
+<div id="cat">
+  <img class="sp" src="img/body.webp" alt="" style="left:432px;top:287px;width:322px;height:362px">
+  <div id="face"><canvas id="fc" width="192" height="192"></canvas><span id="fph"></span></div>
+  <div id="hatw"><img class="sp" src="img/hat.webp" alt="" style="left:562px;top:191px;width:73px;height:85px"></div>
+  <div id="items"></div>
+</div>
+</div>
+<div id="heard"></div>
+<div id="ask" style="display:none">קראו בקול את המילה שמתחרזת</div>
+<div id="cards" style="display:none"><div class="card" id="c0"></div><div class="card" id="c1"></div></div>
+<div id="mic" style="display:none"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#0A0A0B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
+<div id="vu" aria-hidden="true"></div>
+<p id="say">LOOK AT<br>me!</p>
+<video id="vid" playsinline muted style="display:none"></video>
+</div>
+
+<script src="../../shared/dev.js"></script>
+<script src="../../shared/cat-voice.js"></script>
+<script src="cat.js"></script>
+</body>
+</html>

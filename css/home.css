@@ -1,0 +1,194 @@
+/* editing tools only show with ?dev */
+html:not(.dev) #jump,html:not(.dev) #dpick,html:not(.dev) #edbar{display:none!important}
+/* VOICE a page from the book that invites you in: three stops on one dashed path
+   IDEA today's practice = the three games in order, reading, hearing, speaking
+   PICTURE her cat on the ball beside a hand-drawn path with the three stops, today's words above
+   COLOUR white page, her blue floor #2D6BBA, red #CE2C21, ink, one yellow for "done"
+   TYPE Gochi Hand for English words, Frank Ruhl Libre for Hebrew, Grandstander for big sound words */
+:root{color-scheme:light;--red:#CE2C21;--ink:#0A0A0B;--blue:#2D6BBA;--sun:#FFE15A}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#fff;overflow:hidden;user-select:none;-webkit-user-select:none}
+#home,#play{position:fixed;inset:0}
+}) format('woff2')}
+}) format('opentype');font-weight:400}
+}) format('opentype');font-weight:700}
+#home{background:repeating-linear-gradient(180deg,var(--red) 0 10vh,#FBF8F1 10vh 20vh)}
+#st{position:absolute;left:0;top:0;width:1101px;height:826px;transform-origin:0 0;overflow:visible;background:none;font-family:'FrankG',serif;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px}
+.bsd{position:fixed;top:4px;right:6px;margin:0;font-size:15px;background:#FBF8F1;padding:0 6px;border-radius:6px;z-index:60}
+.t{margin:0;direction:ltr;text-align:center;font-family:'Luckiest',sans-serif;font-size:112px;line-height:1.02;color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;text-shadow:-1px 1px 0 var(--ink),-2px 2px 0 var(--ink),-3px 3px 0 var(--ink),-4px 4px 0 var(--ink),-5px 5px 0 var(--ink),-6px 6px 0 var(--ink),-7px 7px 0 var(--ink),-8px 8px 0 var(--ink),-9px 9px 0 var(--ink),-10px 10px 0 var(--ink),-11px 11px 0 var(--ink)}
+.t span{display:inline-block;opacity:0;transform:translateY(40px) scale(.4) rotate(-8deg)}
+.t span.on{opacity:1;transform:none;transition:transform .45s cubic-bezier(.3,1.7,.5,1),opacity .2s}
+.t.out{transition:transform .55s cubic-bezier(.6,-.4,.8,.6),opacity .45s .1s;transform:translateY(-140px) scale(.7) rotate(-4deg);opacity:0}
+#gow{position:absolute;left:50%;top:50%;width:640px;height:250px;margin:-90px 0 0 -320px;display:none}
+#gow.on{display:block;animation:pop .7s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes pop{from{transform:scale(.2) rotate(-12deg);opacity:0}}
+#hatTop{position:absolute;left:56%;top:-262px;width:220px;transform:rotate(14deg);transform-origin:30% 100%;animation:hatb 1.6s ease-in-out infinite;pointer-events:none;transition:top .3s}
+@keyframes hatb{0%,100%{transform:rotate(14deg) translateY(0)}50%{transform:rotate(6deg) translateY(-12px)}}
+#gow:hover #hatTop{top:-300px}
+#gow.go #hatTop{animation:hatfly .8s cubic-bezier(.5,-.3,.7,.4) forwards}
+@keyframes hatfly{to{transform:translate(260px,-700px) rotate(160deg)}}
+.he{margin:0;font-size:28px;background:#FBF8F1;border:3px solid var(--ink);border-radius:999px;padding:4px 22px 6px;animation:in .6s .25s both}
+#go{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border:9px solid var(--ink);border-radius:60px 80px 56px 74px;box-shadow:-14px 14px 0 #FBF8F1,-14px 14px 0 7px var(--ink);font-family:'Luckiest',sans-serif;font-size:190px;letter-spacing:4px;direction:ltr;padding-top:22px;background:var(--ink);color:#fff;cursor:pointer;animation:breathe 2.2s ease-in-out infinite;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+@keyframes breathe{0%,100%{transform:rotate(-2deg) scale(1)}50%{transform:rotate(2deg) scale(1.04)}}
+#go:hover,#go:focus-visible{animation:none;transform:scale(1.1) rotate(-3deg);background:var(--red)}
+#go:active{transform:scale(.94)}
+#gow.go #go{animation:none;transform:scale(.85);transition:transform .2s}
+@keyframes in{from{opacity:0;transform:translateY(24px) scale(.94)}}
+/* playing */
+#play{display:none;background:#fff}
+#play iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+/* DEV ONLY: home + jump to game 1/2/3 (circles above home), bottom-left; delete this block and the two elements before submitting */
+#homeBtn{position:fixed;left:12px;bottom:12px;z-index:5;width:44px;height:44px;border-radius:50%;border:4px solid var(--ink);background:#fff;box-shadow:4px 4px 0 var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center}
+#jump{position:fixed;left:16px;bottom:72px;z-index:5;display:flex;flex-direction:column-reverse;gap:8px}
+#jump button{width:36px;height:36px;border-radius:50%;border:3px solid var(--ink);background:#fff;color:var(--ink);font-family:'Luckiest',sans-serif;font-size:18px;line-height:1;padding:3px 0 0;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+#jump button.cur{background:var(--sun,#FFE15A)}
+#next{position:fixed;inset:0;z-index:9;background:var(--nbg,#74C4EA);display:none;align-items:center;justify-content:center}
+#next .card{background:#fff;border:5px solid var(--ink);border-radius:24px 30px 22px 28px;box-shadow:8px 8px 0 var(--ink);padding:26px 44px 30px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;font-family:'FrankG',serif;max-width:640px}
+#next .big{font-family:'Luckiest',sans-serif;font-size:76px;line-height:1;color:var(--red);-webkit-text-stroke:3px #fff;paint-order:stroke fill;text-shadow:5px 5px 0 var(--ink);direction:ltr}
+#next p{margin:0;font-size:24px;font-weight:400;line-height:1.4}
+#next p.done{font-size:30px;font-weight:700;margin-top:-4px}
+#next p.nx{margin-top:10px}
+#next .stars{font-size:66px;line-height:.9;letter-spacing:-4px;direction:ltr;margin-top:-6px}
+#next .stars i{font-style:normal;color:var(--ink);-webkit-text-stroke:2.5px var(--ink)}
+#next .stars i.on{color:var(--sun)}
+.row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.btn{min-height:58px;border:4px solid var(--ink);border-radius:20px 26px 18px 24px;padding:6px 26px;font-family:'FrankG',serif;font-weight:900;font-size:22px;cursor:pointer;background:var(--red);color:#fff;box-shadow:6px 6px 0 var(--ink)}
+.btn.w2{background:#fff;color:var(--ink)}
+#next.fin{background:repeating-linear-gradient(180deg,var(--red) 0 10vh,#FBF8F1 10vh 20vh)}
+#next.fin .card{background:none;border:0;box-shadow:none;max-width:none;gap:22px;position:static}
+#next.fin .fint{position:fixed;left:0;right:0;top:35vh;margin-top:-.5em;text-align:center}
+#next.fin .fins{position:fixed;left:0;right:0;top:55.2vh;margin-top:-.55em;text-align:center;white-space:nowrap}
+#next.fin .row{position:fixed;left:0;right:0;top:75vh;margin-top:-29px}
+.fint{font-family:'Luckiest',sans-serif;font-size:120px;line-height:1;color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;text-shadow:-1px 1px 0 var(--ink),-2px 2px 0 var(--ink),-3px 3px 0 var(--ink),-4px 4px 0 var(--ink),-5px 5px 0 var(--ink),-6px 6px 0 var(--ink),-7px 7px 0 var(--ink),-8px 8px 0 var(--ink),-9px 9px 0 var(--ink),-10px 10px 0 var(--ink),-11px 11px 0 var(--ink);direction:ltr;animation:in .7s cubic-bezier(.3,1.5,.5,1) both}
+.fins{font-family:'FrankG',serif;font-weight:700;font-size:84px;line-height:1.1;direction:rtl;color:var(--ink);-webkit-text-stroke:8px #FBF8F1;paint-order:stroke fill;animation:in .6s .3s both}
+.finh{background:#FBF8F1;border:3px solid var(--ink);border-radius:999px;padding:4px 22px 6px;font-size:24px!important;animation:in .6s .5s both}
+#next.fin .btn{background:var(--ink);box-shadow:-6px 6px 0 #FBF8F1,-6px 6px 0 3px var(--ink);animation:in .6s .7s both}
+#next .help{margin:0;padding:0 24px 0 0;text-align:right;font-family:'FrankG',serif;font-size:20px;line-height:1.45;max-width:560px}
+@media (prefers-reduced-motion:reduce){#cat,#hatw{animation:none}}
+}) format('woff2')}
+#home{background:#046EC0!important}
+/* walking in: the page itself turns see-through and only the doorway shows the room behind; the blue around the hat stays */
+#home.window{background:transparent!important}
+#home.window #inside{background:transparent;box-shadow:0 0 0 400vmax #046EC0}
+#home.window #inside::after{display:none}
+#hat{will-change:transform;backface-visibility:hidden;position:fixed;left:50%;top:4vh;width:130vh;height:210.2vh;margin-left:-65vh;transform-origin:48.94% 69.26%}
+#hat.scroll{transition:transform 5.4s cubic-bezier(.45,0,.3,1)}
+#hat.zoom{transition:transform 1.45s cubic-bezier(.6,0,.4,1)}
+#hat > *{position:absolute}
+#hat img{display:block;pointer-events:none}
+#inside{background:#fff url(../assets/hat/room-through-door.webp) 50% 42%/cover no-repeat}
+#inside::after{content:'';position:absolute;inset:0;background:#FFF6C8;transition:opacity .4s}
+#hat.open #inside::after{opacity:0}
+#dc{transform-origin:50% 95.3%}
+#hat.knock #dc{animation:thump .32s ease-out 1}
+/* one bump per KNOCK!, on the same beat as its tap */
+@keyframes thump{0%{transform:scale(1)}10%{transform:scale(1.08)}100%{transform:scale(1)}}
+#do{opacity:0}
+#dc,#de,#do{transition:opacity .3s}
+/* door opening, flat and drawn (her note): only her own lines. The frame stays; the closed door folds toward its hinge (right),
+   then her drawn open leaf unfolds out of the same hinge. Nothing grows taller, no extra lines. */
+#df{opacity:0}
+#do,#dol{opacity:0}
+#dol{transform-origin:68.7% 50%;transform:scaleX(0)}
+/* the hat's own stripe lines beside the door never change: the opening door may cover them, but nothing disappears or jumps */
+#hat.open #df{opacity:1}
+/* the door opening (her pick, the swing); only her own drawn door, frame and open leaf */
+/* 3 swing: a quick fling open, and the leaf bounces a little against the wall, like a real door thrown open */
+#hat.d3.open #dc{animation:none;transform-origin:69.5% 50%;transform:scaleX(0);transition:transform .22s cubic-bezier(.6,0,1,.6)}
+#hat.d3.open #dcw{visibility:hidden;transition:visibility 0s .22s}
+#hat.d3.open #do{opacity:1;transition:opacity 0s .16s}
+#hat.d3.open #dol{opacity:1;animation:fling .6s .16s both}
+@keyframes fling{0%{transform:scaleX(0)}45%{transform:scaleX(1.12);animation-timing-function:ease-in-out}70%{transform:scaleX(.94)}86%{transform:scaleX(1.03)}100%{transform:scaleX(1)}}
+#hat.open #glow{display:none}
+
+/* ---- the goodbye: her hat's stripes slide in one by one and fill the screen, "That is that!" pops in,
+   her cat rises from the bottom, says goodbye, and "נתראה מחר!" follows. A small home button waits in the corner ---- */
+#end{position:fixed;inset:0;z-index:50;overflow:hidden;display:none}
+#end .sp{position:absolute;left:0;width:100%;height:10.2vh;transform:translateX(var(--from));transition:transform .5s cubic-bezier(.3,.9,.35,1)}
+#end.in .sp{transform:none}
+#end .sp:nth-child(odd){background:#FBF8F1}#end .sp:nth-child(even){background:var(--red)}
+#end .ecat{position:absolute;left:3vw;bottom:0;height:78vh;transform:translateY(105%);transition:transform .9s cubic-bezier(.3,1.35,.5,1)}
+#end.cat .ecat{transform:none}
+#end .et{position:absolute;left:42vw;right:2vw;top:28vh;margin-top:-.5em;text-align:center;opacity:0;transform:scale(.3) rotate(-6deg);transition:transform .6s cubic-bezier(.3,1.6,.5,1),opacity .2s}
+#end.txt .et{opacity:1;transform:none}
+#end .fint,#end .fins{animation:none}
+#end .fint{font-size:min(10vh,6.6vw);white-space:nowrap}
+#end .fins{display:block;font-size:10vh}
+#end .es2{top:63vh!important}
+#end .es{position:absolute;left:42vw;right:2vw;top:50vh;margin-top:-.55em;text-align:center;opacity:0;transform:translateY(3vh);transition:transform .6s cubic-bezier(.3,1.5,.5,1),opacity .3s}
+#end.bye .es{opacity:1;transform:none}
+#end .es .en{display:block;white-space:nowrap;direction:ltr;font-family:'Luckiest',sans-serif;font-size:7vh;color:#fff;-webkit-text-stroke:.35vh var(--ink);paint-order:stroke fill;text-shadow:-.4vh .4vh 0 var(--ink);margin-top:1.5vh}
+/* the same home button as on every other screen: same size, same corner */
+#end .eh{position:absolute;left:12px;bottom:12px;width:44px;height:44px;border-radius:50%;border:4px solid var(--ink);background:#fff;box-shadow:4px 4px 0 var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;opacity:0;transition:opacity .4s;z-index:6}
+#end.bye .eh{opacity:1}
+
+/* DEV ONLY: arrange the goodbye by hand. ✎ עריכה: drag any piece, scroll the wheel over it to resize. שמירה keeps it in this browser
+   (the site uses it from then on); העתקת מיקומים copies the numbers to send to Claude so they go into the site for everyone */
+#edbar{position:absolute;left:12px;top:12px;right:12px;z-index:5;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:'Frank Ruhl Libre',serif;direction:rtl;justify-content:flex-end;pointer-events:none}
+#edbar>*{pointer-events:auto}
+#edbar .grp{display:none;gap:4px;background:rgba(255,255,255,.6);padding:3px;border-radius:999px}#end.editing #edbar .grp{display:flex}
+#edbar .hint{display:none;width:100%;text-align:left;direction:rtl;font-size:13px;color:var(--ink);background:rgba(255,255,255,.85);border-radius:8px;padding:3px 8px;pointer-events:none}#end.editing #edbar .hint{display:block}
+#end.editing [data-k].sel{outline:3px solid #0A0A0B;outline-offset:4px}
+#end.editing .sp{cursor:pointer}
+#edbar button{border:2px solid var(--ink);background:#fff;border-radius:999px;padding:4px 12px;font:700 15px 'Frank Ruhl Libre',serif;cursor:pointer}
+#edbar button[data-a="edit"].on{background:#FFE15A}
+
+#end.editing [data-k]{outline:3px dashed #FFE15A;outline-offset:4px;cursor:move;transition:none!important;user-select:none;-webkit-user-drag:none}
+#end.editing [data-k]:hover{outline-color:#0A0A0B}
+
+/* ---- the teaser: plays full-screen when the site opens and ends exactly on the hat's top frame, then the opening carries on ---- */
+#teaser{position:fixed;inset:0;z-index:70;overflow:hidden;background:#FBF8F1;display:none}
+#teaser.gate{background:repeating-linear-gradient(180deg,var(--red) 0 10vh,#FBF8F1 10vh 20vh)}
+#teaser .tplay{position:absolute;left:50%;top:50%;width:22vh;height:22vh;margin:-13vh 0 0 -11vh;border-radius:50%;border:.8vh solid var(--ink);background:#fff;box-shadow:1vh 1vh 0 var(--ink);cursor:pointer;font-size:10vh;color:var(--red);padding:0 0 0 1.5vh;animation:tbeat 1s ease-in-out infinite}
+#teaser .tplay:hover{background:#FFE15A}
+@keyframes tbeat{50%{transform:scale(1.07)}}
+#teaser .tpl{position:absolute;left:0;right:0;top:63vh;text-align:center;margin:0;font:700 5vh 'FrankG',serif;color:var(--ink);-webkit-text-stroke:.8vh #FBF8F1;paint-order:stroke fill}
+#teaser .tbg{position:absolute;inset:0;background:#FBF8F1;transition:background-color .15s}
+#teaser .tbg.room{background:#fff linear-gradient(#2c6abb,#2c6abb) 0 82vh/100% 18vh no-repeat}
+#teaser .tbg.home{background:#046EC0;transition:background-color .35s}
+#teaser .tbg.red{background:var(--red)}#teaser .tbg.blue{background:#2c6abb}#teaser .tbg.sky{background:#2c6abb}
+#teaser .tsp{position:absolute;left:0;width:100%;height:10.2vh;z-index:5;transform:translateX(var(--from));transition:transform .28s cubic-bezier(.3,1.2,.4,1)}
+#teaser .tsp.in{transform:none}
+#teaser .tsp .sw{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;direction:ltr;font-family:'Luckiest',sans-serif;font-size:10vh;line-height:1;padding-top:1vh;color:#fff;-webkit-text-stroke:.45vh var(--ink);paint-order:stroke fill;text-shadow:-.4vh .4vh 0 var(--ink);opacity:0;transform:translateY(4vh) scale(.4) rotate(-8deg)}
+#teaser .tsp .sw.on{opacity:1;transform:none;transition:transform .45s cubic-bezier(.3,1.7,.5,1),opacity .2s}
+#teaser .tsky{position:absolute;inset:0;z-index:2;transform:translateY(100%);transition:transform .7s cubic-bezier(.3,1,.4,1)}
+#teaser .tsky.up{transform:none}
+#teaser .tkite{position:absolute;height:44vh;animation:tkite 1.2s ease-in-out infinite alternate}
+#teaser .tkite.k0{left:16vw;top:24vh}#teaser .tkite.k1{right:16vw;top:18vh;animation-delay:-.6s}
+@keyframes tkite{from{transform:translateY(5vh) rotate(-7deg)}to{transform:translateY(-4vh) rotate(6deg)}}
+#teaser .tcat{position:absolute;left:-2vw;bottom:0;height:84vh;z-index:3;animation:tcatin .9s ease-out both}
+@keyframes tcatin{from{opacity:0}}
+#teaser .tw{position:absolute;z-index:6;left:0;right:0;top:34vh;text-align:center;direction:ltr;font-family:'Luckiest',sans-serif;font-size:22vh;line-height:1;color:#fff;-webkit-text-stroke:.6vh var(--ink);paint-order:stroke fill;
+  text-shadow:-.5vh .5vh 0 var(--ink),-1vh 1vh 0 var(--ink),-1.5vh 1.5vh 0 var(--ink);pointer-events:none;opacity:0;transform:scale(.2) rotate(-10deg);transition:transform .22s cubic-bezier(.3,1.8,.5,1),opacity .08s}
+#teaser .tw.on{opacity:1;transform:none}
+#teaser .tw.off{opacity:0;transform:scale(1.5) rotate(8deg);transition:transform .2s ease-in,opacity .2s}
+#teaser .tw.red{color:var(--red)}
+#teaser .tw.stem{font-size:30vh;right:auto;text-align:left;white-space:nowrap}
+#teaser .tw.q{top:16vh;font-size:16vh;line-height:1.15;opacity:1;transform:none}
+#teaser .tw.q span{display:inline-block;opacity:0;transform:scale(.3);transition:transform .3s cubic-bezier(.3,1.8,.5,1),opacity .1s}
+#teaser .tw.q span.on{opacity:1;transform:none}
+#teaser .tw.stem .h1{display:inline-block;color:#FFE15A;width:1.25em;text-align:right}
+#teaser .tw.stem .h1.flip{animation:tflip .22s cubic-bezier(.3,1.6,.5,1)}
+@keyframes tflip{from{transform:translateY(-.4em) scale(1.3) rotate(-12deg);opacity:0}}
+#teaser .tw.heb{direction:rtl;font-family:'FrankG',serif;font-weight:700;font-size:20vh;color:var(--ink);-webkit-text-stroke:1.4vh #FBF8F1;text-shadow:none}
+#teaser.pulse{animation:tpulse .18s ease-out}
+@keyframes tpulse{from{transform:scale(1.015)}}
+@keyframes rustle{0%,100%{transform:rotate(0)}15%{transform:rotate(-5deg) skewX(3deg)}30%{transform:rotate(3deg)}45%{transform:rotate(-3deg) skewX(-2deg)}60%{transform:rotate(2deg)}75%{transform:rotate(-1deg)}}
+#tskip{position:absolute;right:14px;bottom:14px;z-index:9;border:3px solid var(--ink);background:#fff;border-radius:999px;padding:4px 16px 6px;font:700 18px 'FrankG',serif;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+#dpick{position:fixed;right:10px;bottom:10px;z-index:99;display:flex;gap:6px;align-items:center;font-family:'Frank Ruhl Libre',serif;font-size:15px;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:3px 8px}
+#dpick button{width:28px;height:28px;border-radius:50%;border:2px solid var(--ink);background:#fff;font:700 15px serif;cursor:pointer;padding:0}
+#dpick button.cur{background:#FFE15A}
+#hit{cursor:pointer;border-radius:1vh;background:none;border:0;padding:0}
+#glow{width:7vh;height:7vh;margin:-3.5vh 0 0 -3.5vh;border-radius:50%;pointer-events:none;opacity:0}
+#hat.ready #hit:hover ~ #glow{animation:glow 1s ease-in-out infinite}
+#hit:hover{cursor:pointer}
+@keyframes glow{0%,100%{opacity:.75;transform:scale(.9)}50%{opacity:1;transform:scale(1.3)}}
+#glow{background:radial-gradient(circle,#FFF6C8 0 18%,#FFE15A 38%,rgba(255,225,90,.5) 52%,rgba(255,225,90,0) 70%)}
+#hat .ht{left:52.35%;top:17.55%;transform:translate(-50%,-50%);white-space:nowrap;margin:0;direction:ltr;text-align:center;font-family:'Luckiest',sans-serif;font-size:8.57vh;line-height:1.1;letter-spacing:-.09vh;color:#fff;-webkit-text-stroke:.5vh var(--ink);paint-order:stroke fill;text-shadow:-0.1vh 0.1vh 0 var(--ink),-0.2vh 0.2vh 0 var(--ink),-0.3vh 0.3vh 0 var(--ink),-0.4vh 0.4vh 0 var(--ink),-0.5vh 0.5vh 0 var(--ink),-0.6vh 0.6vh 0 var(--ink),-0.7vh 0.7vh 0 var(--ink),-0.8vh 0.8vh 0 var(--ink),-0.9vh 0.9vh 0 var(--ink)}
+#hat .ht span{display:inline-block;opacity:0;transform:translateY(4vh) scale(.4) rotate(-8deg)}
+#hat .ht span.on{opacity:1;transform:none;transition:transform .45s cubic-bezier(.3,1.7,.5,1),opacity .2s}
+.sfx{position:fixed;z-index:30;pointer-events:none;white-space:nowrap;animation:sfx 1s ease-out forwards;direction:ltr;font-family:'Luckiest',sans-serif;font-size:8vh;color:#fff;-webkit-text-stroke:.4vh var(--ink);paint-order:stroke fill;text-shadow:-.5vh .5vh 0 var(--ink)}
+/* a knock word pops in on the very beat */
+.sfx.kn{animation:sfxk .9s ease-out forwards}
+@keyframes sfxk{0%{transform:scale(.7) rotate(8deg);opacity:1}8%{transform:scale(1.18) rotate(6deg);opacity:1}20%{transform:scale(1) rotate(6deg)}70%{opacity:1}100%{transform:translateY(-3vh) rotate(6deg);opacity:0}}
+@keyframes sfx{0%{transform:scale(.2) rotate(10deg);opacity:0}25%{transform:scale(1.15) rotate(6deg);opacity:1}70%{opacity:1}100%{transform:translateY(-3vh) rotate(6deg);opacity:0}}
