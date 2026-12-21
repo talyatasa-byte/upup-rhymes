@@ -138,6 +138,7 @@ html,body{margin:0;height:100%;background:#fff;overflow:hidden;user-select:none;
 #teaser .tplay{position:absolute;left:50%;top:50%;width:22vh;height:22vh;margin:-13vh 0 0 -11vh;border-radius:50%;border:.8vh solid var(--ink);background:#fff;box-shadow:1vh 1vh 0 var(--ink);cursor:pointer;font-size:10vh;color:var(--red);padding:0 0 0 1.5vh;animation:tbeat 1s ease-in-out infinite}
 #teaser .tplay:hover{background:#FFE15A}
 @keyframes tbeat{50%{transform:scale(1.07)}}
+#teaser .tnote{position:absolute;left:50%;bottom:2.2vh;transform:translateX(-50%);margin:0;white-space:nowrap;font:400 1.9vh 'FrankG',serif;color:var(--ink);background:#FBF8F1;border:2px solid var(--ink);border-radius:999px;padding:.4vh 1.6vh .6vh}
 #teaser .tpl{position:absolute;left:0;right:0;top:63vh;text-align:center;margin:0;font:700 5vh 'FrankG',serif;color:var(--ink);-webkit-text-stroke:.8vh #FBF8F1;paint-order:stroke fill}
 #teaser .tbg{position:absolute;inset:0;background:#FBF8F1;transition:background-color .15s}
 #teaser .tbg.room{background:#fff linear-gradient(#2c6abb,#2c6abb) 0 82vh/100% 18vh no-repeat}

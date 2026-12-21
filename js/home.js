@@ -4,9 +4,9 @@ const st = $('st');
 function fit(){ if (!st) return; const K = Math.min(innerWidth/1101, innerHeight/826); st.style.transform = `translate(${(innerWidth-1101*K)/2}px,${(innerHeight-826*K)/2}px) scale(${K})`; }
 addEventListener('resize', fit); fit();
 
-const GAMES = [ { file: 'games/cat/?v=202612201827', name: 'Up Up with the Cat', skill: 'דיבור' },
-                { file: 'games/kites/?v=202612201827', name: 'Kite Rhymes', skill: 'קריאה' },
-                { file: 'games/books/?v=202612201827', name: 'What a Mess!', skill: 'שמיעה' } ];
+const GAMES = [ { file: 'games/cat/?v=202612211418', name: 'Up Up with the Cat', skill: 'דיבור' },
+                { file: 'games/kites/?v=202612211418', name: 'Kite Rhymes', skill: 'קריאה' },
+                { file: 'games/books/?v=202612211418', name: 'What a Mess!', skill: 'שמיעה' } ];
 const today = new Date().toISOString().slice(0, 10);
 let done = [false, false, false];
 try { const s = JSON.parse(localStorage.getItem('rhymes-' + today) || 'null'); if (Array.isArray(s)) done = s; } catch(e) {}
@@ -305,7 +305,7 @@ function teaser(done){
   const T = $('teaser'), tm = [];
   let over = false, ctx = null;
   const finish = () => { if (over) return; over = true; tm.forEach(clearTimeout); T.style.display = 'none'; T.innerHTML = ''; done(); };
-  T.innerHTML = `<button class="tplay" aria-label="להתחיל"><span>▶</span></button><p class="tpl">לחצו להתחלה</p><button id="tskip">דלג ›</button>`;
+  T.innerHTML = `<button class="tplay" aria-label="להתחיל"><span>▶</span></button><p class="tnote">פרויקט סטודנטים לא מסחרי בהשראת ד״ר סוס · אין קשר לבעלי הזכויות</p><button id="tskip">דלג ›</button>`;
   T.className = 'gate'; T.style.display = 'block'; T.style.opacity = 1; T.style.transition = '';
   $('tskip').addEventListener('click', () => { try { ctx && ctx.close(); } catch(e) {} T.style.transition = 'opacity .4s'; T.style.opacity = 0; setTimeout(finish, 400); });
   T.querySelector('.tplay').addEventListener('click', () => {
@@ -313,7 +313,7 @@ function teaser(done){
     const t0 = ctx.currentTime + .15, p0 = performance.now() + 150 - (ctx.outputLatency || 0)*1000;
     teaserMusic(ctx, t0);
     const at = (sec, f) => tm.push(setTimeout(f, Math.max(0, p0 + sec*1000 - performance.now())));
-    T.className = ''; T.querySelector('.tplay').remove(); T.querySelector('.tpl').remove();
+    T.className = ''; T.querySelector('.tplay').remove(); T.querySelector('.tnote').remove();
     play(at);
   });
   function play(at){
