@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>מעבדה: המסדרון והעפיפון</title>
+<link rel="stylesheet" href="../../shared/fonts.css">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#fff;font-family:system-ui,sans-serif}
+#bs{position:fixed;top:6px;right:10px;font-size:14px;z-index:50}
+#st{position:absolute;left:0;top:0;width:1101px;height:826px;transform-origin:0 0}
+#st img{position:absolute;pointer-events:none}
+#kite{left:0;top:0;z-index:20;transform-origin:50% 25%}
+#panel{position:fixed;top:10px;left:10px;z-index:60;background:#fff;border:2px solid #222;border-radius:12px;padding:10px 12px;width:260px;font-size:13px;box-shadow:0 4px 14px #0002}
+#panel button{font:inherit;padding:4px 9px;margin:2px;border-radius:8px;border:1.5px solid #222;background:#fff;cursor:pointer}
+#panel button.go{background:#d22f27;color:#fff;border-color:#d22f27;font-weight:700}
+#panel button.on{background:#ffd84a}
+#panel b{display:block;margin-top:7px}
+#panel input[type=range]{width:100%}
+#out{font:11px monospace;direction:ltr;word-break:break-all;background:#f4f4f4;padding:4px;border-radius:6px;margin-top:4px}
+</style>
+</head>
+<body>
+<div id="bs">בס״ד</div>
+<div id="st"><img id="base" src="base.webp" alt="" style="left:0;top:0;width:1101px;height:826px"><img id="kite" src="../../assets/hallway/flying-kite.png" alt=""></div>
+<div id="panel">
+  <button class="go" id="play">▶ הפעלה</button><button id="reset">↺ לפני</button><button id="after">אחרי</button>
+  <b>זמן המעוף של העפיפון: <span id="vT"></span></b><input id="T" type="range" min="2000" max="9000" step="100">
+  <b>לכוון פריט:</b>
+  <div id="pick"></div>
+  <b>סיבוב בסוף (מעלות): <span id="vR"></span></b><input id="R" type="range" min="-120" max="120" step="1">
+  <b>נדנוד לפני: <span id="vWob"></span></b><input id="wob" type="range" min="0" max="25" step="1">
+  <b>משך התנועה: <span id="vDur"></span></b><input id="dur" type="range" min="300" max="2500" step="50">
+  <b>מתי מתחיל (לפני/אחרי שהעפיפון מגיע): <span id="vLead"></span></b><input id="lead" type="range" min="-200" max="200" step="5">
+  <button id="copy">📋 העתקת הערכים</button><button id="def">ברירת מחדל</button>
+  <div id="out"></div>
+</div>
+<script>
+const $ = id => document.getElementById(id), st = $('st'), Q = 1101/2752;   /* her canvas → the stage */
+const NAMES = { picture: 'התמונה', ball: 'הכדור', lamp: 'המנורה', sconce: 'המנורת קיר', bottle: 'הבקבוק', stool: 'השרפרף והאגרטל' };
+/* which way each thing turns about: hanging things from the top, standing ones from the bottom */
+const HANG = { picture: 1, sconce: 1 };
+const DEF = { T: 5200, it: {
+  picture: { R: -8, wob: 10, dur: 900, lead: 40 }, ball: { R: -20, wob: 0, dur: 900, lead: 40 }, lamp: { R: 0, wob: 7, dur: 900, lead: 40 },
+  sconce: { R: 6, wob: 14, dur: 1000, lead: 40 }, bottle: { R: 70, wob: 8, dur: 800, lead: 40 }, stool: { R: -25, wob: 8, dur: 1100, lead: 40 } } };
+let V = (() => { const d = JSON.parse(JSON.stringify(DEF)); try { const s = JSON.parse(localStorage.getItem('labHall') || '{}'); if (s.T) d.T = s.T; Object.keys(d.it).forEach(k => Object.assign(d.it[k], (s.it || {})[k] || {})); } catch(e) {} return d; })();
+const save = () => { try { localStorage.setItem('labHall', JSON.stringify(V)); } catch(e) {} $('out').textContent = JSON.stringify(V); };
+function fit(){ const K = Math.min(innerWidth/1101, innerHeight/826); st.style.transform = `translate(${(innerWidth - 1101*K)/2}px,${(innerHeight - 826*K)/2}px) scale(${K})`; }
+addEventListener('resize', fit); fit();
+
+let IT = {}, anims = [], running = false, cur = 'picture';
+fetch('items.json').then(r => r.json()).then(J => {
+  Object.entries(J).forEach(([k, j]) => {
+    const mk = (s, b) => { const e = document.createElement('img'); e.src = `${k}_${s}.webp`; e.alt = '';
+      e.style.cssText = `left:${b[0]*Q}px;top:${b[1]*Q}px;width:${(b[2] - b[0])*Q}px;height:${(b[3] - b[1])*Q}px;z-index:${k === 'lamp' ? 3 : 5}`; st.insertBefore(e, $('kite')); return e; };
+    const b = j.before, a = j.after, w = (b[2] - b[0])*Q, h = (b[3] - b[1])*Q;
+    const px = w/2, py = HANG[k] ? 0 : h;   /* the pivot inside the "before" picture */
+    const pa = { x: (a[0] + a[2])/2*Q, y: (HANG[k] ? a[1] : a[3])*Q }, pb = { x: b[0]*Q + px, y: b[1]*Q + py };
+    IT[k] = { bef: mk('before', b), aft: mk('after', a), dx: pa.x - pb.x, dy: pa.y - pb.y, cx: pb.x, w, h };
+    IT[k].bef.style.transformOrigin = k === 'ball' ? '50% 50%' : `${px}px ${py}px`;
+  });
+  $('pick').innerHTML = Object.keys(NAMES).map(k => `<button data-k="${k}">${NAMES[k]}</button>`).join('');
+  $('pick').onclick = ev => { const k = ev.target.dataset.k; if (k) { cur = k; ui(); } };
+  reset(); ui();
+});
+function state(after){ anims.forEach(a => a.cancel()); anims = []; running = false;
+  Object.values(IT).forEach(o => { o.bef.style.opacity = after ? 0 : 1; o.aft.style.opacity = after ? 1 : 0; o.done = false; });
+  $('kite').style.display = 'none'; }
+const reset = () => state(false);
+function move(k){ const o = IT[k], p = V.it[k], R = k === 'ball' ? p.R + o.dx/(o.w/2)*57.3 : p.R;
+  anims.push(o.bef.animate([{ transform: 'none' }, { transform: `rotate(${-p.wob}deg)`, offset: .25 }, { transform: `rotate(${p.wob*.6}deg)`, offset: .45 },
+    { transform: `translate(${o.dx}px,${o.dy}px) rotate(${R*1.08}deg)`, offset: .8 }, { transform: `translate(${o.dx}px,${o.dy}px) rotate(${R}deg)` }],
+    { duration: p.dur, easing: 'ease-in-out', fill: 'forwards' }));
+  anims.push(o.bef.animate([{ opacity: 1, offset: .6 }, { opacity: 0 }], { duration: p.dur, fill: 'forwards' }));
+  anims.push(o.aft.animate([{ opacity: 0, offset: .6 }, { opacity: 1 }], { duration: p.dur, fill: 'forwards' }));
+}
+/* the kite: in from the right, past everything, then up and away above the stool — as on the site */
+function play(only){
+  reset(); running = true; const kite = $('kite'), kw = 150, kh = 190; kite.style.cssText += `;display:block;width:${kw}px;height:${kh}px`;
+  const t0 = performance.now(), T = V.T, x0 = 1180, y0 = 250, x1 = 518*1101/1101 - kw/2, y1 = 300 - kh*.3;
+  const ease = x => x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3)/2, cl = x => Math.max(0, Math.min(1, x));
+  (function step(now){ if (!running) return;
+    const ms = now - t0, u = ease(cl(ms/(T*.7))), v = cl((ms - T*.66)/(T*.25));
+    let x = x0 + (x1 - x0)*u, y = y0 + (y1 - y0)*u + Math.sin(ms/330)*14*(1 - v);
+    y -= v*v*(y1 + kh + 160); x -= v*90;
+    kite.style.transform = `translate(${x}px,${y}px) rotate(${-8 + Math.sin(ms/330)*9 - u*10 + v*25}deg)`;
+    const kx = x + kw/2;
+    Object.entries(IT).forEach(([k, o]) => { if (!o.done && (!only || only === k) && kx <= o.cx + V.it[k].lead) { o.done = true; move(k); } });
+    if (ms < T + 2500) requestAnimationFrame(step); else kite.style.display = 'none'; })(t0);
+}
+function ui(){ const p = V.it[cur];
+  document.querySelectorAll('#pick button').forEach(b => b.classList.toggle('on', b.dataset.k === cur));
+  [['R', 'R'], ['wob', 'wob'], ['dur', 'dur'], ['lead', 'lead']].forEach(([id, key]) => { $(id).value = p[key]; $('v' + id[0].toUpperCase() + id.slice(1)).textContent = p[key]; });
+  $('T').value = V.T; $('vT').textContent = V.T; save(); }
+[['R', 'R'], ['wob', 'wob'], ['dur', 'dur'], ['lead', 'lead']].forEach(([id, key]) => {
+  $(id).addEventListener('input', () => { V.it[cur][key] = +$(id).value; ui(); });
+  $(id).addEventListener('change', () => { state(false); move(cur); });   /* let go of a slider: see just that thing move */
+});
+$('T').addEventListener('input', () => { V.T = +$('T').value; ui(); });
+$('play').onclick = () => play(); $('reset').onclick = reset; $('after').onclick = () => state(true);
+$('def').onclick = () => { V = JSON.parse(JSON.stringify(DEF)); ui(); };
+$('copy').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(JSON.stringify(V)); $('copy').textContent = '✓ הועתק'; setTimeout(() => $('copy').textContent = '📋 העתקת הערכים', 1200); };
+</script>
+</body>
+</html>
