@@ -98,8 +98,8 @@ const V = n => opt('s_' + n);
 const BASE = (document.currentScript && document.currentScript.src) || location.href;
 const FILES = { bounce1: 'bounce-bass.mp3', bounce2: 'bounce-short.mp3', bounce3: 'bounce-jump.mp3' };
 const BUF = {};
-function file(name, vol){ const url = new URL('../assets/sfx/' + name, BASE).href;
-  const go = b => { const n = C.createBufferSource(), g = C.createGain(); g.gain.value = vol || 1; n.buffer = b; n.connect(g).connect(OUT); n.start(); };
+function file(name){ const url = new URL('../assets/sfx/' + name, BASE).href, dest = OUT;   /* keep this sound's own volume, even if the file arrives later */
+  const go = b => { const n = C.createBufferSource(); n.buffer = b; n.connect(dest); n.start(); };
   if (BUF[url] instanceof AudioBuffer) return go(BUF[url]);
   if (!BUF[url]) BUF[url] = fetch(url).then(r => r.arrayBuffer()).then(a => C.decodeAudioData(a)).then(b => (BUF[url] = b));
   BUF[url].then && BUF[url].then(go, () => {}); }
@@ -163,7 +163,11 @@ const SND = {
     if (s === '2') for (let i = 0; i < 3; i++) noise(t + i*.09, .06, { f: 900, q: 1, vol: .2 });
     if (s === '3') noise(t, .25, { type: 'highpass', f: 1500, to: 5000, q: .8, vol: .12, a: .1 }); }
 };
-function play(name, arg){ if (opt('sound') === '0') return; if (!ctx() || !SND[name]) return; try { SND[name](arg); } catch(e) {} }
+/* each sound has its own volume (0-200%), set by double-clicking it in the panel */
+const vol = name => { const v = parseFloat(opt('v_' + name)); return isNaN(v) ? 1 : v; };
+function play(name, arg, volNow){ if (opt('sound') === '0') return; if (!ctx() || !SND[name]) return;
+  const MAIN = OUT, g = C.createGain(); g.gain.value = volNow !== undefined ? volNow : vol(name); g.connect(MAIN); OUT = g;
+  try { SND[name](arg); } catch(e) {} OUT = MAIN; }
 window.FX = { opt, setOpt, sp, play, on, OPTS, DEF, SNDS };
 
 /* ---------- the options panel (editing mode only, on the site's top page) ---------- */
@@ -182,15 +186,30 @@ function panel(){
 #fxopts .try button{font:inherit;font-size:12px;border:0;background:#eee;border-radius:6px;padding:2px 7px;margin:0 0 3px 3px;cursor:pointer}
 #fxopts h4{margin:10px 0 4px;font-size:15px;border-top:2px solid #0A0A0B;padding-top:8px}
 #fxopts .snd b{display:inline;margin-left:6px}
+#fxopts .vl{font-style:normal;font-size:11px;opacity:.65;margin-left:6px}
+#fxopts .volbox{display:flex;align-items:center;gap:6px;margin:4px 0 2px;padding:6px 8px;background:#FFF6C8;border:1.5px solid #0A0A0B;border-radius:10px}
+#fxopts .volbox input{flex:1;accent-color:#CE2C21;direction:ltr}
+#fxopts .volbox span{min-width:42px;text-align:center;font-weight:700}
+#fxopts .volbox button{font:inherit;font-size:13px;border:1.5px solid #0A0A0B;border-radius:999px;background:#fff;padding:1px 9px;cursor:pointer}
+#fxopts .volbox button.ok{background:#CE2C21;color:#fff}
 #fxopts .note{font-size:12px;opacity:.7;max-width:270px}</style>
 <div class="box">${OPTS.map(o => `<div class="row" data-k="${o.k}"><b>${o.t}</b>${o.v.map(([v, l]) => `<button data-v="${v}">${l}</button>`).join('')}</div>`).join('')}
-<h4>צלילים: לחיצה בוחרת ומשמיעה</h4>${SNDS.map(([n, t, vs]) => `<div class="row snd" data-k="s_${n}" data-p="${n}"><b>${t}</b>${vs.map((l, i) => `<button data-v="${i + 1}">${i + 1}. ${l}</button>`).join('')}</div>`).join('')}
+<h4>צלילים: לחיצה בוחרת ומשמיעה · לחיצה כפולה פותחת עוצמה</h4>${SNDS.map(([n, t, vs]) => `<div class="row snd" data-k="s_${n}" data-p="${n}"><b>${t}</b><i class="vl"></i>${vs.map((l, i) => `<button data-v="${i + 1}">${i + 1}. ${l}</button>`).join('')}</div>`).join('')}
 <p class="note">הבחירה נשמרת בדפדפן הזה ומשתנה מיד, גם בשלב שפתוח עכשיו.</p></div>`;
   P.insertAdjacentHTML('afterbegin', '<button class="tg">⚙ אופציות</button>');
   document.body.appendChild(P);
   const mark = () => P.querySelectorAll('.row').forEach(r => r.querySelectorAll('button').forEach(b => b.classList.toggle('cur', b.dataset.v === opt(r.dataset.k))));
-  mark();
-  P.addEventListener('click', ev => { ev.stopPropagation(); const b = ev.target.closest('button'); if (!b) return;
+  const vmark = () => P.querySelectorAll('.snd').forEach(r => { const v = Math.round(vol(r.dataset.p)*100); r.querySelector('.vl').textContent = v === 100 ? '' : `(עוצמה ${v}%)`; });
+  mark(); vmark();
+  P.addEventListener('dblclick', ev => { const r = ev.target.closest('.snd'); if (!r) return; ev.stopPropagation();
+    P.querySelectorAll('.volbox').forEach(x => x.remove()); const n = r.dataset.p, v0 = Math.round(vol(n)*100);
+    r.insertAdjacentHTML('beforeend', `<div class="volbox"><span>${v0}%</span><input type="range" min="0" max="200" step="5" value="${v0}"><button class="ok">אישור</button><button class="no">ביטול</button></div>`);
+    const box = r.querySelector('.volbox'), rg = box.querySelector('input'), lab = box.querySelector('span'); let tm = null;
+    rg.addEventListener('input', () => { lab.textContent = rg.value + '%'; clearTimeout(tm); tm = setTimeout(() => play(n, n === 'knock' ? 2 : 700, rg.value/100), 120); });   /* hear it at the new level while sliding */
+    box.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return;
+      if (b.classList.contains('ok')) { setOpt('v_' + n, String(rg.value/100)); vmark(); }
+      box.remove(); }); });
+  P.addEventListener('click', ev => { if (ev.target.closest('.volbox')) return; ev.stopPropagation(); const b = ev.target.closest('button'); if (!b) return;
     if (b.classList.contains('tg')) { P.classList.toggle('open'); return; }
     const r = b.closest('.row'); if (!r) return; setOpt(r.dataset.k, b.dataset.v); mark();
     if (r.dataset.p) play(r.dataset.p, r.dataset.p === 'knock' ? 2 : 700); else if (r.dataset.k === 'sound' && b.dataset.v !== '0') play('win'); });
