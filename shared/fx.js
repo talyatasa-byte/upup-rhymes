@@ -9,16 +9,17 @@ const OPTS = [
   { k: 'sound', t: 'סאונד', v: [['1', 'כן'], ['0', 'בלי']] },
   { k: 'speed', t: 'קצב מעברים', v: [['1', 'רגיל'], ['2', 'מהיר'], ['3', 'מטורף']] },
   { k: 'drop',  t: 'שלב 1←2: החפצים', v: [['6', 'מכונה + קופסה'], ['5', 'מכונה + עלייה'], ['4', 'בלגן: נכנסים מכל הצדדים'], ['1', 'נופלים'], ['2', 'קופצים ונופלים'], ['3', 'נעלמים בפוף'], ['0', 'נשארים']] },
-  { k: 'hall', t: 'מסדרון (שלב 2←3)', v: [['2', 'רעידות + מילים קומיות'], ['1', 'רגיל']] },
+  { k: 'hall', t: 'מסדרון (שלב 2←3)', v: [['3', 'העפיפון עושה בלגן (החפצים שלך זזים)'], ['2', 'רעידות + מילים קומיות'], ['1', 'רגיל']] },
   { k: 'kites', t: 'עפיפונים בין סיבובים', v: [['1', 'עפים למעלה'], ['2', 'עפים לצדדים'], ['0', 'מתחלפים במקום']] },
   { k: 'cards', t: 'כרטיסי מילים (שלב 1)', v: [['5', 'מילה + קו מתחת'], ['6', 'מילה בלבד'], ['4', 'כרטיס'], ['2', 'גדול למטה'], ['3', 'ענק למטה'], ['1', 'רגיל']] },
   { k: 'frame', t: 'גודל שלב 2', v: [['1', 'רגיל'], ['2', 'קטן יותר']] },
   { k: 'snd3', t: 'צלילים בשלב 3', v: [['0', 'בלי'], ['1', 'כן']] },
   { k: 'books', t: 'ספרים (שלב 3)', v: [['1', 'הספרים שלך'], ['2', 'ציור מציץ במגע'], ['3', 'ציור מציץ תמיד']] } ];
-const DEF = { books: '1', s_motor: '1', v_bounce: '0.45', s_tidy: '1', s_win: '1', s_stage: '1', s_oops: '1', s_knock: '1', s_whoosh: '1', s_bounce: '1', s_land: '1', s_boing: '1', s_pop: '1', s_fly: '1', s_fall: '1', s_flip: '1', sound: '1', speed: '2', drop: '6', hall: '2', kites: '1', cards: '5', snd3: '0', frame: '1' };
+const DEF = { books: '1', s_motor: '1', v_bounce: '0.45', s_tidy: '1', s_win: '1', s_stage: '1', s_oops: '1', s_knock: '1', s_whoosh: '1', s_bounce: '1', s_land: '1', s_boing: '1', s_pop: '1', s_fly: '1', s_fall: '1', s_flip: '1', sound: '1', speed: '2', drop: '6', hall: '3', kites: '1', cards: '5', snd3: '0', frame: '1' };
 const KEY = 'fxOpt5';
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e) { return {}; } };
 function opt(k){ try { const q = new URLSearchParams(location.search).get(k); if (q) return q; } catch(e) {} const o = read(); return o[k] !== undefined ? o[k] : DEF[k]; }
+try { if (!localStorage.getItem('hallMess1')) { const o = read(); delete o.hall; localStorage.setItem(KEY, JSON.stringify(o)); localStorage.setItem('hallMess1', '1'); } } catch(e) {}   /* once: her new hallway becomes the choice */
 const LIS = [];   /* pages that want to hear about a change at once (each game registers itself) */
 function on(fn){ LIS.push(fn); }
 function setOpt(k, v){ const o = read(); o[k] = v; try { localStorage.setItem(KEY, JSON.stringify(o)); } catch(e) {}

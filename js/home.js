@@ -4,9 +4,9 @@ const st = $('st');
 function fit(){ if (!st) return; const K = Math.min(innerWidth/1101, innerHeight/826); st.style.transform = `translate(${(innerWidth-1101*K)/2}px,${(innerHeight-826*K)/2}px) scale(${K})`; }
 addEventListener('resize', fit); fit();
 
-const GAMES = [ { file: 'games/cat/?v=202612271633', name: 'Up Up with the Cat', skill: 'דיבור' },
-                { file: 'games/kites/?v=202612271633', name: 'Kite Rhymes', skill: 'קריאה' },
-                { file: 'games/books/?v=202612271633', name: 'What a Mess!', skill: 'שמיעה' } ];
+const GAMES = [ { file: 'games/cat/?v=202612271637', name: 'Up Up with the Cat', skill: 'דיבור' },
+                { file: 'games/kites/?v=202612271637', name: 'Kite Rhymes', skill: 'קריאה' },
+                { file: 'games/books/?v=202612271637', name: 'What a Mess!', skill: 'שמיעה' } ];
 const today = new Date().toISOString().slice(0, 10);
 let done = [false, false, false];
 try { const s = JSON.parse(localStorage.getItem('rhymes-' + today) || 'null'); if (Array.isArray(s)) done = s; } catch(e) {}
@@ -24,6 +24,59 @@ function open(i){
    at the stool the kite shoots up to the ceiling, and we carry on until the camera stops in the books room, where game 3 starts.
    World = [books room][hallway][kites room], laid out left to right in the books game's own stage units. ---- */
 const HALL = 'assets/hallway/hallway.webp', KITEFLY = 'assets/hallway/flying-kite.png';   /* the flying kite: her left kite without the string's tie line */
+/* ---- the hallway after the kites: her things in their "before" poses; as the kite passes each one it moves to where she drew it after (option 'hall' 3) ---- */
+const HP = {"parts": {"picture": {"box": [902.4, 91.2, 994.8, 255.2], "p": [953.6, 92.8], "pe": [940.19, 92.71], "A": 9.5}, "lamp": {"box": [727.6, 169.6, 877.2, 515.6], "p": [876.0, 515.6], "pe": [875.6, 515.6], "A": 0.0}, "sconce_rest": {"box": [558.8, 24.8, 674.4, 140.4], "p": [612.0, 120.0], "pe": [621.31, 119.89], "A": 14.5}, "shade": {"box": [642.0, 27.2, 675.2, 59.6], "p": [659.6, 44.8], "pe": [688.94, 51.53], "A": -101.0}, "vase": {"box": [442.4, 227.6, 543.6, 391.2], "p": [472.0, 388.8], "pe": [498.51, 380.08], "A": 45.5}, "stool": {"box": [467.6, 370.0, 544.0, 504.8], "p": [540.0, 504.8], "pe": [533.15, 511.74], "A": -17.5}, "bottle": {"box": [560.8, 553.2, 604.0, 668.0], "p": [562.4, 667.2], "pe": [571.8, 669.87], "A": 105.5}, "ball": {"box": [815.6, 615.6, 941.2, 739.2], "p": [878.0, 738.4], "pe": [895.53, 736.72], "A": 13.5}}, "after": {"picture": [898.8, 91.2, 990.8, 259.6], "lamp": [728.0, 170.0, 876.8, 515.2], "sconce": [554.8, 31.2, 707.2, 139.6], "stool": [385.6, 242.8, 571.6, 497.2], "bottle": [398.4, 632.8, 567.2, 764.4], "ball": [820.4, 615.2, 943.2, 738.8]}, "neck": [458.53, 680.52]}, HPATH = 'assets/hallway/parts/';
+function hallMess(hall, left, top, K){
+  hall.src = HPATH + 'base.webp';   /* the hallway without the things */
+  const el = document.createElement('div');
+  el.style.cssText = `position:absolute;left:${left}px;top:${top}px;width:1101px;height:826px;transform-origin:0 0;transform:scale(${K});pointer-events:none`;
+  const im = (src, b, z) => { const i = document.createElement('img'); i.src = HPATH + src; i.alt = '';
+    i.style.cssText = `position:absolute;left:${b[0]}px;top:${b[1]}px;width:${b[2] - b[0]}px;height:${b[3] - b[1]}px;z-index:${z}`; el.appendChild(i); return i; };
+  const ORDER = ['lamp', 'picture', 'sconce_rest', 'shade', 'ball', 'stool', 'vase', 'bottle'];
+  const P = {}, AFT = {};
+  ORDER.forEach(k => { const d = HP.parts[k], i = im(k + '.webp', d.box, k === 'lamp' ? 1 : 2); i.style.transformOrigin = `${d.p[0] - d.box[0]}px ${d.p[1] - d.box[1]}px`; P[k] = { i, d, t: null }; });
+  Object.entries(HP.after).forEach(([g, b]) => { AFT[g] = im('after_' + g + '.webp', b, 3); AFT[g].style.opacity = 0; });
+  const nk = HP.neck, ab = HP.after.bottle;
+  /* her pick, "lively": how long each takes, and where the kite sets it off */
+  const DUR = { picture: 1300, sconce_rest: 1300, shade: 1300, lamp: 1100, ball: 1000, stool: 1000, vase: 1000, bottle: 1300 }, DELAY = { stool: 200 };
+  const TRIG = { picture: 954, ball: 878, lamp: 800, bottle: 590, stool: 520, vase: 505 }, LEAD = 40;
+  const GRP = { sconce_rest: 'sconce', shade: 'sconce', vase: 'stool', stool: 'stool' };
+  const cl = x => Math.max(0, Math.min(1, x)), eio = x => x*x*(3 - 2*x), back = (x, s) => { x -= 1; return 1 + x*x*((s + 1)*x + s); };
+  const damped = (x, f, d) => 1 - Math.exp(-d*x)*Math.cos(f*2*Math.PI*x);
+  function pose(k, s){ const { A, p, pe } = P[k].d; let ang = 0, px = p[0], py = p[1];
+    const go = g => { px = p[0] + (pe[0] - p[0])*g; py = p[1] + (pe[1] - p[1])*g; };
+    if (k === 'picture') { ang = s > 0 ? A*damped(s, 1.7, 4) : 0; go(eio(s)); }
+    else if (k === 'sconce_rest') { ang = s > 0 ? A*damped(s, 1.3, 4) : 0; go(eio(s)); }
+    else if (k === 'lamp') ang = s > 0 && s < 1 ? -7*Math.abs(Math.sin(Math.PI*2*s))*(1 - s) : 0;   /* rocks onto one leg and back */
+    else if (k === 'ball') { ang = A*eio(s); go(eio(s)); if (s > 0) py -= 22*Math.sin(Math.PI*Math.min(1, s*1.6)); }
+    else if (k === 'shade') { const j = cl(s/.3), f = cl((s - .3)/.7);   /* jiggles, pops off, tumbles to where she drew it */
+      ang = (f === 0 ? 12*Math.sin(j*Math.PI*3) : 0) + A*eio(f) + (f ? 140*Math.sin(Math.PI*f) : 0); go(eio(f)); py -= 90*4*f*(1 - f); }
+    else if (k === 'vase' || k === 'stool') { const g = s > 0 ? back(s, 2) : 0; ang = A*g; go(Math.min(1, g)); }   /* almost falls, catches itself */
+    else if (k === 'bottle') { const w = cl(s/.25), f = cl((s - .25)/.45), b = cl((s - .7)/.3);
+      ang = (f === 0 ? 9*Math.sin(w*Math.PI*2) : 0) + A*f*f + (b ? -5*Math.sin(b*Math.PI) : 0); go(f*f); if (b) py -= 10*Math.sin(b*Math.PI); }
+    return `translate(${px - p[0]}px,${py - p[1]}px) rotate(${-ang}deg)`; }
+  let last = null, sounds = {};
+  function draw(now){
+    const gf = {};
+    ORDER.forEach(k => { const o = P[k], s = o.t === null ? 0 : cl((now - o.t)/SP(DUR[k])); o.s = s; o.i.style.transform = pose(k, s);
+      const g = GRP[k] || k; gf[g] = Math.min(gf[g] ?? 1, cl((s - .88)/.12)); });
+    ORDER.forEach(k => { const g = GRP[k] || k; P[k].i.style.opacity = 1 - gf[g]; });
+    Object.entries(gf).forEach(([g, f]) => { const a = AFT[g]; a.style.opacity = f > 0 ? 1 : 0;
+      if (g === 'bottle') { const r = 30 + 260*f, mx = nk[0] - ab[0] - 16, my = nk[1] - ab[1] + 12;   /* the spill spreads out of the neck */
+        a.style.webkitMaskImage = a.style.maskImage = `radial-gradient(circle at ${mx}px ${my}px, #000 ${r}px, transparent ${r + 18}px)`; }
+      else a.style.opacity = f; });
+    return ORDER.every(k => P[k].s >= 1);
+  }
+  const SND = { picture: 'boing', lamp: 'bounce', ball: 'bounce', shade: 'pop', vase: 'whoosh', bottle: 'land' };
+  const start = (k, now) => { if (P[k].t !== null) return; P[k].t = now + SP(DELAY[k] || 0); SND[k] && setTimeout(() => PLAY(SND[k]), SP(k === 'bottle' ? 700 : 120)); };
+  let looping = false;
+  const loop = now => { if (!el.isConnected) return; if (!draw(now)) requestAnimationFrame(loop); else looping = false; };
+  draw(performance.now());
+  return { el, tick(kx, ky, rising){ const now = performance.now();
+    Object.entries(TRIG).forEach(([k, x]) => { if (kx <= x + LEAD) start(k, now); });
+    if (rising && ky <= 150) { start('sconce_rest', now); start('shade', now); }   /* the wall lamp only as the kite goes up past it */
+    if (!looping) { looping = true; requestAnimationFrame(loop); } } };
+}
 function hallway(){
   const W = innerWidth, H = innerHeight, K = Math.min(W/1101, H/826), ox = (W - 1101*K)/2, oy = (H - 826*K)/2;
   const PX = 871.2;                                   /* her hallway sits here, right after the dresser (stage units) */
@@ -43,7 +96,8 @@ function hallway(){
   const hall = document.createElement('img');
   hall.src = HALL; hall.alt = '';
   hall.style.cssText = `position:absolute;left:${ox + PX*K}px;top:${oy}px;width:${1101*K}px;height:${826*K}px;pointer-events:none`;
-  inner.append(blue, hall, nf); pan.appendChild(inner); play.insertBefore(pan, old);   /* the room is on top; its see-through sides show the hallway going on */
+  const mess = window.FX && FX.opt('hall') === '3' ? hallMess(hall, ox + PX*K, oy, K) : null;
+  inner.append(blue, hall); mess && inner.append(mess.el); inner.append(nf); pan.appendChild(inner); play.insertBefore(pan, old);   /* the room is on top; its see-through sides show the hallway going on */
   old.style.willChange = 'transform';
   /* while the books room loads out of sight, the cat cheers; the kite lets go as he finishes */
   let started = false;
@@ -79,7 +133,9 @@ function hallway(){
       let r = -8 + Math.sin(ms/330)*9 - u*10;
       y -= v*v*(sy + kite.h + 160); x -= v*90*K; r += v*25;
       fly.style.transform = `translate(${x - X0 + c}px,${y}px) rotate(${r}deg)`;
+      mess && mess.tick((x + kite.w/2 - ox - PX*K)/K, (y + kite.h*.3 - oy)/K, v > 0);
     }
+    if (!fly && mess) { const u2 = ease(cl((ms - 150)/4400)); mess.tick(1180 + (518 - 1180)*u2, ms > 4150 ? 100 : 300, ms > 4150); }
     if (ms < 6300 + 400) requestAnimationFrame(step);
     else {   /* arrived: the books room is the game now */
       old.remove(); fly && fly.remove();   /* the hallway stays: it is the same world, just off to the right */
