@@ -4,9 +4,9 @@ const st = $('st');
 function fit(){ if (!st) return; const K = Math.min(innerWidth/1101, innerHeight/826); st.style.transform = `translate(${(innerWidth-1101*K)/2}px,${(innerHeight-826*K)/2}px) scale(${K})`; }
 addEventListener('resize', fit); fit();
 
-const GAMES = [ { file: 'games/cat/?v=202612271646', name: 'Up Up with the Cat', skill: 'דיבור' },
-                { file: 'games/kites/?v=202612271646', name: 'Kite Rhymes', skill: 'קריאה' },
-                { file: 'games/books/?v=202612271646', name: 'What a Mess!', skill: 'שמיעה' } ];
+const GAMES = [ { file: 'games/cat/?v=202612271658', name: 'Up Up with the Cat', skill: 'דיבור' },
+                { file: 'games/kites/?v=202612271658', name: 'Kite Rhymes', skill: 'קריאה' },
+                { file: 'games/books/?v=202612271658', name: 'What a Mess!', skill: 'שמיעה' } ];
 const today = new Date().toISOString().slice(0, 10);
 let done = [false, false, false];
 try { const s = JSON.parse(localStorage.getItem('rhymes-' + today) || 'null'); if (Array.isArray(s)) done = s; } catch(e) {}
@@ -518,6 +518,7 @@ window.__boxOpen = info => {
   preload2();
   const old = $('fr'), nf = pre2, gp = gapEl, play = $('play'), W = innerWidth, H = innerHeight;
   const ov = document.createElement('div'); ov.style.cssText = 'position:fixed;inset:0;z-index:30;pointer-events:none;perspective:1400px';
+  let blueIn = null;
   const im = (src, extra) => { const i = document.createElement('img'); i.src = src; i.alt = ''; i.style.cssText = `position:absolute;left:${info.x}px;top:${info.y}px;width:${info.w}px;height:${info.h}px;${extra || ''}`; return i; };
   const frame = im(info.open || info.frame), door = im(info.door, `transform-origin:50% ${(info.hingeY || 1)*100}%`);
   let hook = null;
@@ -527,7 +528,10 @@ window.__boxOpen = info => {
   const start = () => {
     if (gp) gp.style.display = 'none';
     nf.style.transition = 'none'; nf.style.transform = 'none'; nf.style.zIndex = 0;
-    old.style.position = 'absolute'; old.style.zIndex = 1;
+    /* her way: behind the door there is only blue; we go into the blue, and only there does the kites' game appear */
+    blueIn = document.createElement('div'); blueIn.style.cssText = 'position:fixed;inset:0;background:#2c6abb;z-index:1;pointer-events:none';
+    old.parentNode.insertBefore(blueIn, old);
+    old.style.position = 'absolute'; old.style.zIndex = 2;
     const pts = (info.hole || info.poly).map(([u, v]) => `${(info.x + u*info.w).toFixed(1)} ${(info.y + v*info.h).toFixed(1)}`);
     old.style.clipPath = `path(evenodd, "M0 0 H${W} V${H} H0 Z M${pts.join(' L')} Z")`;
     /* her marks: the hook swings up to the right, and then the door falls open forward, towards us, on its bottom edge */
@@ -549,6 +553,7 @@ window.__boxOpen = info => {
     setTimeout(() => {
       done[0] = true; save();
       old.remove(); ov.remove(); if (gp) gp.remove();
+      if (blueIn) { const b = blueIn; b.animate([{ opacity: 1 }, { opacity: 0 }], { duration: SP(650), easing: 'ease-out', fill: 'forwards' }).onfinish = () => b.remove(); }
       nf.id = 'fr'; nf.style.transition = nf.style.willChange = ''; nf.style.transform = ''; nf.style.zIndex = '';
       pre2 = null; gapEl = null; cur = 1;
       document.querySelectorAll('#jump button').forEach(x => x.classList.toggle('cur', +x.dataset.g === 1));
