@@ -15,7 +15,7 @@ const OPTS = [
   { k: 'frame', t: 'גודל שלב 2', v: [['1', 'רגיל'], ['2', 'קטן יותר']] },
   { k: 'snd3', t: 'צלילים בשלב 3', v: [['0', 'בלי'], ['1', 'כן']] },
   { k: 'books', t: 'ספרים (שלב 3)', v: [['4', 'ציור על הכריכה'], ['2', 'ציור מציץ במגע'], ['3', 'ציור מציץ תמיד'], ['1', 'כמו קודם']] } ];
-const DEF = { s_tidy: '1', s_win: '1', s_stage: '1', s_oops: '1', s_knock: '1', s_whoosh: '1', s_bounce: '1', s_land: '1', s_boing: '1', s_pop: '1', s_fly: '1', s_fall: '1', s_flip: '1', sound: '1', speed: '2', drop: '4', hall: '2', kites: '1', cards: '5', snd3: '0', frame: '1', books: '4' };
+const DEF = { v_bounce: '0.45', s_tidy: '1', s_win: '1', s_stage: '1', s_oops: '1', s_knock: '1', s_whoosh: '1', s_bounce: '1', s_land: '1', s_boing: '1', s_pop: '1', s_fly: '1', s_fall: '1', s_flip: '1', sound: '1', speed: '2', drop: '4', hall: '2', kites: '1', cards: '5', snd3: '0', frame: '1', books: '4' };
 const KEY = 'fxOpt5';
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e) { return {}; } };
 function opt(k){ try { const q = new URLSearchParams(location.search).get(k); if (q) return q; } catch(e) {} const o = read(); return o[k] !== undefined ? o[k] : DEF[k]; }
@@ -195,7 +195,7 @@ function panel(){
 #fxopts .note{font-size:12px;opacity:.7;max-width:270px}</style>
 <div class="box">${OPTS.map(o => `<div class="row" data-k="${o.k}"><b>${o.t}</b>${o.v.map(([v, l]) => `<button data-v="${v}">${l}</button>`).join('')}</div>`).join('')}
 <h4>צלילים: לחיצה בוחרת ומשמיעה · לחיצה כפולה פותחת עוצמה</h4>${SNDS.map(([n, t, vs]) => `<div class="row snd" data-k="s_${n}" data-p="${n}"><b>${t}</b><i class="vl"></i>${vs.map((l, i) => `<button data-v="${i + 1}">${i + 1}. ${l}</button>`).join('')}</div>`).join('')}
-<p class="note">הבחירה נשמרת בדפדפן הזה ומשתנה מיד, גם בשלב שפתוח עכשיו.</p></div>`;
+<p class="note">הבחירה נשמרת בדפדפן הזה ומשתנה מיד, גם בשלב שפתוח עכשיו.</p><button class="cp" style="font:inherit;font-size:13px;border:1.5px solid #0A0A0B;border-radius:999px;background:#FFE15A;padding:2px 12px;cursor:pointer">📋 העתקת הבחירות שלי (לשלוח לClaude)</button></div>`;
   P.insertAdjacentHTML('afterbegin', '<button class="tg">⚙ אופציות</button>');
   document.body.appendChild(P);
   const mark = () => P.querySelectorAll('.row').forEach(r => r.querySelectorAll('button').forEach(b => b.classList.toggle('cur', b.dataset.v === opt(r.dataset.k))));
@@ -209,6 +209,8 @@ function panel(){
     box.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return;
       if (b.classList.contains('ok')) { setOpt('v_' + n, String(rg.value/100)); vmark(); }
       box.remove(); }); });
+  P.querySelector('.cp').addEventListener('click', ev => { ev.stopPropagation(); const b = ev.currentTarget, tx = JSON.stringify(read());
+    (navigator.clipboard ? navigator.clipboard.writeText(tx) : Promise.reject()).then(() => { b.textContent = 'הועתק ✓ אפשר להדביק בצ׳אט'; }, () => prompt('העתיקי:', tx)); setTimeout(() => b.textContent = '📋 העתקת הבחירות שלי (לשלוח לClaude)', 2500); });
   P.addEventListener('click', ev => { if (ev.target.closest('.volbox')) return; ev.stopPropagation(); const b = ev.target.closest('button'); if (!b) return;
     if (b.classList.contains('tg')) { P.classList.toggle('open'); return; }
     const r = b.closest('.row'); if (!r) return; setOpt(r.dataset.k, b.dataset.v); mark();
