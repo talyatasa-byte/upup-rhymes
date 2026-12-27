@@ -9,7 +9,7 @@ function fit(){ K = Math.min(innerWidth/1101, innerHeight/826); ox = (innerWidth
   if (fx2) { fx2.style.left = (ox + 1101*K - 2) + 'px'; fx2.style.right = '0px'; fx2.style.top = (oy + 472.1*K) + 'px'; fx2.style.height = lw + 'px'; } }
 addEventListener('resize', fit); fit();
 
-const IMG = { open: 'img/glove-open.png', grab: 'img/glove-grab.png' };
+const IMG = { open: 'img/glove-open.png?v=202612271733', grab: 'img/glove-grab.png?v=202612271733' };
 /* DEV ONLY: switch the rustling pages on and off (remembered); remove before submitting, keeping the choice she likes */
 let FLUTTER = true; try { const v = localStorage.getItem('pagesFlutter'); if (v !== null) FLUTTER = v === '1'; } catch(e) {}
 document.documentElement.classList.toggle('flutter', FLUTTER);
@@ -18,12 +18,12 @@ document.documentElement.classList.toggle('flutter', FLUTTER);
   b.addEventListener('click', ev => { ev.stopPropagation(); FLUTTER = !FLUTTER; try { localStorage.setItem('pagesFlutter', FLUTTER ? '1' : '0'); } catch(e) {}
     document.documentElement.classList.toggle('flutter', FLUTTER); paint(); });
   addEventListener('DOMContentLoaded', () => document.body.appendChild(b)); if (document.body) document.body.appendChild(b); })();
-const BOOKS = [{"bsrc": "img/book0-cover.webp", "psrc": "img/book0-pages.webp", "px": 68.0, "py": 22.7, "x": 250, "y": 690, "w": 200, "h": 113}, {"bsrc": "img/book1-cover.webp", "psrc": "img/book1-pages.webp", "px": 73.2, "py": 42.3, "x": 900, "y": 560, "w": 168, "h": 109}, {"bsrc": "img/book2-cover.webp", "psrc": "img/book2-pages.webp", "px": 57.9, "py": 62.3, "x": 500, "y": 600, "w": 178, "h": 134}, {"bsrc": "img/book3-cover.webp", "psrc": "img/book3-pages.webp", "px": 74.7, "py": 44.7, "x": 175, "y": 545, "w": 204, "h": 128}, {"bsrc": "img/book4-cover.webp", "psrc": "img/book4-pages.webp", "px": 66.0, "py": 33.8, "x": 770, "y": 680, "w": 173, "h": 112}];
-const PEEK = {"cat": "img/words/cat.png", "fish": "img/words/fish.png", "cake": "img/words/cake.png", "box": "img/words/box.png", "book": "img/words/book.png"};   /* her own drawings of the book words, from game 1 */
+const BOOKS = [{"bsrc": "img/book0-cover.webp?v=202612271733", "psrc": "img/book0-pages.webp?v=202612271733", "px": 68.0, "py": 22.7, "x": 250, "y": 690, "w": 200, "h": 113}, {"bsrc": "img/book1-cover.webp?v=202612271733", "psrc": "img/book1-pages.webp?v=202612271733", "px": 73.2, "py": 42.3, "x": 900, "y": 560, "w": 168, "h": 109}, {"bsrc": "img/book2-cover.webp?v=202612271733", "psrc": "img/book2-pages.webp?v=202612271733", "px": 57.9, "py": 62.3, "x": 500, "y": 600, "w": 178, "h": 134}, {"bsrc": "img/book3-cover.webp?v=202612271733", "psrc": "img/book3-pages.webp?v=202612271733", "px": 74.7, "py": 44.7, "x": 175, "y": 545, "w": 204, "h": 128}, {"bsrc": "img/book4-cover.webp?v=202612271733", "psrc": "img/book4-pages.webp?v=202612271733", "px": 66.0, "py": 33.8, "x": 770, "y": 680, "w": 173, "h": 112}];
+const PEEK = {"cat": "img/words/cat.png?v=202612271733", "fish": "img/words/fish.png?v=202612271733", "cake": "img/words/cake.png?v=202612271733", "box": "img/words/box.png?v=202612271733", "book": "img/words/book.png?v=202612271733"};   /* her own drawings of the book words, from game 1 */
 const PLAY = (n, a) => { try { window.FX && FX.opt('snd3') !== '0' && FX.play(n, a); } catch(e) {} }, OPT = (k, d) => window.FX ? FX.opt(k) : d;
 let BSTYLE = OPT('books', '1'); if (BSTYLE === '4') BSTYLE = '1';   /* her own new books replaced the drawing-on-the-cover option */ document.documentElement.classList.add('books-' + BSTYLE);
 const TILT = [-5, 4, -2, 6, -4], SCL = [1, .92, 1.07, .96, 1.03];
-document.querySelectorAll('.dgo').forEach(i => i.src = 'img/glove-open.png'); document.querySelectorAll('.dgg').forEach(i => i.src = 'img/glove-grab.png');
+document.querySelectorAll('.dgo').forEach(i => i.src = 'img/glove-open.png?v=202612271733'); document.querySelectorAll('.dgg').forEach(i => i.src = 'img/glove-grab.png?v=202612271733');
 const GO = [117, 158, 57, 154], GG = [120, 87, 17, 85];
 const PAIRS = [['cat','hat'],['fish','dish'],['cake','rake'],['box','fox'],['book','hook']];
 const SPX = [270, 405, 540, 675, 810], SPY = 234;
@@ -102,7 +102,7 @@ function finish(){
 
 /* ---- the arm: her own drawing of the hose and glove, two poses (open / holding a book).
    The drawing is pinned at its hose end below the stage and turned and stretched so the glove reaches the hand. ---- */
-const ARM = {"open": {"w": 555, "h": 482, "B": [136.5, 481.5], "P": [481.5, 66.8]}, "open_m": {"w": 555, "h": 482, "B": [418.5, 481.5], "P": [73.5, 66.8]}, "hold": {"w": 442, "h": 578, "B": [136.5, 578.2], "P": [351.0, 5.2]}, "hold_m": {"w": 442, "h": 578, "B": [305.5, 578.2], "P": [91.0, 5.2]}}, ARMIMG = {"open": "img/arm-open.webp", "open_m": "img/arm-open_m.webp", "hold": "img/arm-hold.webp", "hold_m": "img/arm-hold_m.webp"};
+const ARM = {"open": {"w": 555, "h": 482, "B": [136.5, 481.5], "P": [481.5, 66.8]}, "open_m": {"w": 555, "h": 482, "B": [418.5, 481.5], "P": [73.5, 66.8]}, "hold": {"w": 442, "h": 578, "B": [136.5, 578.2], "P": [351.0, 5.2]}, "hold_m": {"w": 442, "h": 578, "B": [305.5, 578.2], "P": [91.0, 5.2]}}, ARMIMG = {"open": "img/arm-open.webp?v=202612271733", "open_m": "img/arm-open_m.webp?v=202612271733", "hold": "img/arm-hold.webp?v=202612271733", "hold_m": "img/arm-hold_m.webp?v=202612271733"};
 const armEls = [0, 1].map(() => {
   const o = {};
   for (const k of ['open', 'hold', 'open_m', 'hold_m']) {
