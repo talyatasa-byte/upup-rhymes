@@ -286,7 +286,7 @@ function floodOut(){
 }
 /* option "המכונה של החתול" (drop 5): her machine drives in and shoves everything off the floor, the cat jumps in and sits, and off they go; then the rise */
 const MACHINE = { src: 'img/machine.webp', front: 'img/machine-front.webp', w: 678, h: 460, y: 346, stop: 380, enter: 1500, jump: 750, exit: 1000,
-  seat: { x: 402, y: -126, s: 1 }, pile: { x: 10, y: 330, w: 150, h: 80 }, itemScale: .7, ballShrink: true, ballAt: { x: 82, y: 436 } };   /* her lab settings, 27.12 */
+  seat: { x: 402, y: -126, s: 1 }, pile: { x: 10, y: 330, w: 150, h: 80 }, itemScale: .7, ballScale: .55, ballAt: { x: 78, y: 428 } };   /* her lab settings, 27.12 */
 function machineRun(){
   $('say').classList.remove('on');
   const sp = ms => window.FX ? FX.sp(ms) : ms;
@@ -309,13 +309,13 @@ function machineRun(){
   if (ballImg) its.push({ el: ballImg, b: box(ballImg), ball: true });
   let k = 0, curX = 1140;
   function collect(o){
-    o.got = true; const { w, h, x: sx, y: sy } = o.b, s = o.ball && !MACHINE.ballShrink ? 1 : MACHINE.itemScale;
+    o.got = true; const { w, h, x: sx, y: sy } = o.b, s = o.ball ? MACHINE.ballScale : MACHINE.itemScale;
     const cols = Math.max(1, Math.floor(P.w/(45*MACHINE.itemScale))), c = k % cols, r = Math.floor(k/cols);
     const to = { x: P.x + (c + .5)*P.w/cols - w*s/2 + (Math.random() - .5)*10, y: P.y + P.h - h*s - r*34*MACHINE.itemScale + (Math.random() - .5)*8, a: (Math.random() - .5)*40 };
-    if (o.ball && !MACHINE.ballShrink) { to.x = MACHINE.ballAt.x - w/2; to.y = MACHINE.ballAt.y - h; to.a = 0; }   /* the ball sits down inside the scoop, behind its front lip */
+    if (o.ball) { to.x = MACHINE.ballAt.x - w*s/2; to.y = MACHINE.ballAt.y - h*s; to.a = 0; }   /* the ball shrinks a little and sits down inside the scoop, behind its front lip */   /* the ball sits down inside the scoop, behind its front lip */
     const e = o.el.cloneNode(true); e.removeAttribute('id');
     e.style.cssText = `position:absolute;left:${to.x}px;top:${to.y}px;width:${w}px;height:${h}px;margin:0;transition:none;transform-origin:0 0;z-index:${o.ball ? 0 : 3 + k++}`;
-    (o.ball && !MACHINE.ballShrink ? mf : pile).appendChild(e);
+    (o.ball ? mf : pile).appendChild(e);
     (o.ball ? $('ballw') : o.el).style.visibility = 'hidden';
     if (o.ball) { const sh = document.querySelector('#rig > .sp'); sh && sh.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); }
     const fx = sx - curX, fy = sy - MACHINE.y;   /* where it is now, seen from the machine */
@@ -345,7 +345,8 @@ function machineRun(){
   /* and off they go, out to the left, with the cat and the full scoop */
   function drive2(tx, ty, S){
     PLAY('motor', EXIT); PLAY('whoosh', EXIT);
-    const X2 = -Math.max(MACHINE.w, MACHINE.seat.x + 340) - 80, ez = 'cubic-bezier(.5,0,.9,.6)';   /* far enough that the cat and the machine are both gone */
+    const sr = st.getBoundingClientRect(), margin = sr.left/(sr.width/st.offsetWidth);   /* the screen can be wider than the stage */
+    const X2 = -margin - Math.max(MACHINE.w, MACHINE.seat.x + 340) - 80, ez = 'cubic-bezier(.5,0,.9,.6)';   /* far enough that the cat and the machine are both gone */
     [m, mf].forEach(el => el.animate([{ transform: `translate(${x1}px,${MACHINE.y}px)` }, { transform: `translate(${X2}px,${MACHINE.y}px)` }], { duration: EXIT, easing: ez, fill: 'forwards' }));
     cat.animate([{ transform: `translate(${tx}px,${ty}px) scale(${S})` }, { transform: `translate(${tx + X2 - x1}px,${ty}px) scale(${S})` }], { duration: EXIT, easing: ez, fill: 'forwards' });
     setTimeout(OPT('drop', '1') === '6' ? boxRun : liftOff, OPT('drop', '1') === '6' ? EXIT + sp(150) : EXIT*.6);   /* the box only once they've driven right out */
