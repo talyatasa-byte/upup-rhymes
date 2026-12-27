@@ -14,8 +14,8 @@ const OPTS = [
   { k: 'cards', t: 'כרטיסי מילים (שלב 1)', v: [['5', 'מילה + קו מתחת'], ['6', 'מילה בלבד'], ['4', 'כרטיס'], ['2', 'גדול למטה'], ['3', 'ענק למטה'], ['1', 'רגיל']] },
   { k: 'frame', t: 'גודל שלב 2', v: [['1', 'רגיל'], ['2', 'קטן יותר']] },
   { k: 'snd3', t: 'צלילים בשלב 3', v: [['0', 'בלי'], ['1', 'כן']] },
-  { k: 'books', t: 'ספרים (שלב 3)', v: [['4', 'ציור על הכריכה'], ['2', 'ציור מציץ במגע'], ['3', 'ציור מציץ תמיד'], ['1', 'כמו קודם']] } ];
-const DEF = { s_motor: '1', v_bounce: '0.45', s_tidy: '1', s_win: '1', s_stage: '1', s_oops: '1', s_knock: '1', s_whoosh: '1', s_bounce: '1', s_land: '1', s_boing: '1', s_pop: '1', s_fly: '1', s_fall: '1', s_flip: '1', sound: '1', speed: '2', drop: '6', hall: '2', kites: '1', cards: '5', snd3: '0', frame: '1', books: '4' };
+  { k: 'books', t: 'ספרים (שלב 3)', v: [['1', 'הספרים שלך'], ['2', 'ציור מציץ במגע'], ['3', 'ציור מציץ תמיד']] } ];
+const DEF = { books: '1', s_motor: '1', v_bounce: '0.45', s_tidy: '1', s_win: '1', s_stage: '1', s_oops: '1', s_knock: '1', s_whoosh: '1', s_bounce: '1', s_land: '1', s_boing: '1', s_pop: '1', s_fly: '1', s_fall: '1', s_flip: '1', sound: '1', speed: '2', drop: '6', hall: '2', kites: '1', cards: '5', snd3: '0', frame: '1' };
 const KEY = 'fxOpt5';
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e) { return {}; } };
 function opt(k){ try { const q = new URLSearchParams(location.search).get(k); if (q) return q; } catch(e) {} const o = read(); return o[k] !== undefined ? o[k] : DEF[k]; }

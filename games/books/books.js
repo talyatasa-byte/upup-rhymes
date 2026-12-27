@@ -18,15 +18,15 @@ document.documentElement.classList.toggle('flutter', FLUTTER);
   b.addEventListener('click', ev => { ev.stopPropagation(); FLUTTER = !FLUTTER; try { localStorage.setItem('pagesFlutter', FLUTTER ? '1' : '0'); } catch(e) {}
     document.documentElement.classList.toggle('flutter', FLUTTER); paint(); });
   addEventListener('DOMContentLoaded', () => document.body.appendChild(b)); if (document.body) document.body.appendChild(b); })();
-const BOOKS = [{"bsrc": "img/book0-cover.webp", "psrc": "img/book0-pages.webp", "px": 76.9, "py": 48.3, "x": 250, "y": 690, "w": 188, "h": 128}, {"bsrc": "img/book1-cover.webp", "psrc": "img/book1-pages.webp", "px": 74.0, "py": 42.6, "x": 900, "y": 560, "w": 170, "h": 108}, {"bsrc": "img/book2-cover.webp", "psrc": "img/book2-pages.webp", "px": 77.8, "py": 50.0, "x": 500, "y": 600, "w": 204, "h": 145}, {"bsrc": "img/book3-cover.webp", "psrc": "img/book3-pages.webp", "px": 76.6, "py": 49.0, "x": 175, "y": 545, "w": 148, "h": 101}, {"bsrc": "img/book4-cover.webp", "psrc": "img/book4-pages.webp", "px": 74.7, "py": 44.1, "x": 770, "y": 680, "w": 201, "h": 129}];
+const BOOKS = [{"bsrc": "img/book0-cover.webp", "psrc": "img/book0-pages.webp", "px": 68.0, "py": 22.7, "x": 250, "y": 690, "w": 200, "h": 113}, {"bsrc": "img/book1-cover.webp", "psrc": "img/book1-pages.webp", "px": 73.2, "py": 42.3, "x": 900, "y": 560, "w": 168, "h": 109}, {"bsrc": "img/book2-cover.webp", "psrc": "img/book2-pages.webp", "px": 57.9, "py": 62.3, "x": 500, "y": 600, "w": 178, "h": 134}, {"bsrc": "img/book3-cover.webp", "psrc": "img/book3-pages.webp", "px": 74.7, "py": 44.7, "x": 175, "y": 545, "w": 204, "h": 128}, {"bsrc": "img/book4-cover.webp", "psrc": "img/book4-pages.webp", "px": 66.0, "py": 33.8, "x": 770, "y": 680, "w": 173, "h": 112}];
 const PEEK = {"cat": "img/words/cat.png", "fish": "img/words/fish.png", "cake": "img/words/cake.png", "box": "img/words/box.png", "book": "img/words/book.png"};   /* her own drawings of the book words, from game 1 */
 const PLAY = (n, a) => { try { window.FX && FX.opt('snd3') !== '0' && FX.play(n, a); } catch(e) {} }, OPT = (k, d) => window.FX ? FX.opt(k) : d;
-let BSTYLE = OPT('books', '1'); document.documentElement.classList.add('books-' + BSTYLE);
+let BSTYLE = OPT('books', '1'); if (BSTYLE === '4') BSTYLE = '1';   /* her own new books replaced the drawing-on-the-cover option */ document.documentElement.classList.add('books-' + BSTYLE);
 const TILT = [-5, 4, -2, 6, -4], SCL = [1, .92, 1.07, .96, 1.03];
 document.querySelectorAll('.dgo').forEach(i => i.src = 'img/glove-open.png'); document.querySelectorAll('.dgg').forEach(i => i.src = 'img/glove-grab.png');
 const GO = [117, 158, 57, 154], GG = [120, 87, 17, 85];
 const PAIRS = [['cat','hat'],['fish','dish'],['cake','rake'],['box','fox'],['book','hook']];
-const SPX = [270, 405, 540, 675, 810], SPY = 234;
+const SPX = [365, 456, 547, 638, 728], SPY = 234;   /* spread along the top of her new (narrower) dresser */
 let books = [], spks = [], matched = 0, miss = 0, live = false, mode = 'mouse', T0 = performance.now();
 
 /* her pick: Microsoft Mark (US English) in the "playful cat" style; elsewhere the default US voice */
@@ -46,7 +46,7 @@ function setup(){
   matched = 0; miss = 0; score(); live = true;
 }
 /* the panel changes the books' look at once: tilt, the peeking drawing or the drawing on the cover */
-function restyleBooks(v){ const H = document.documentElement; H.classList.remove('books-' + BSTYLE); BSTYLE = v; H.classList.add('books-' + v);
+function restyleBooks(v){ if (v === '4') v = '1'; const H = document.documentElement; H.classList.remove('books-' + BSTYLE); BSTYLE = v; H.classList.add('books-' + v);
   books.forEach((b, i) => { b.el.querySelectorAll('.peek,.cov').forEach(x => x.remove()); const src = PEEK[b.w]; b.tilt = v !== '1' ? TILT[i] : 0; b.scl = v !== '1' ? SCL[i] : 1;
     if (src && (v === '2' || v === '3')) b.el.insertAdjacentHTML('afterbegin', `<img class="peek" src="${src}" alt="">`);
     if (src && v === '4') { const pg = b.el.querySelector('.pg'); pg && pg.insertAdjacentHTML('beforebegin', `<img class="cov" src="${src}" alt="">`); }
