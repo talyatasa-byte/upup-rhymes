@@ -4,9 +4,9 @@ const st = $('st');
 function fit(){ if (!st) return; const K = Math.min(innerWidth/1101, innerHeight/826); st.style.transform = `translate(${(innerWidth-1101*K)/2}px,${(innerHeight-826*K)/2}px) scale(${K})`; }
 addEventListener('resize', fit); fit();
 
-const GAMES = [ { file: 'games/cat/?v=202612271511', name: 'Up Up with the Cat', skill: 'דיבור' },
-                { file: 'games/kites/?v=202612271511', name: 'Kite Rhymes', skill: 'קריאה' },
-                { file: 'games/books/?v=202612271511', name: 'What a Mess!', skill: 'שמיעה' } ];
+const GAMES = [ { file: 'games/cat/?v=202612271533', name: 'Up Up with the Cat', skill: 'דיבור' },
+                { file: 'games/kites/?v=202612271533', name: 'Kite Rhymes', skill: 'קריאה' },
+                { file: 'games/books/?v=202612271533', name: 'What a Mess!', skill: 'שמיעה' } ];
 const today = new Date().toISOString().slice(0, 10);
 let done = [false, false, false];
 try { const s = JSON.parse(localStorage.getItem('rhymes-' + today) || 'null'); if (Array.isArray(s)) done = s; } catch(e) {}
@@ -453,6 +453,49 @@ function chaos(old){
   $('play').animate([{ translate: '0 0' }, { translate: '-6px 4px' }, { translate: '5px -3px' }, { translate: '-3px 2px' }, { translate: '0 0' }], { duration: 380, iterations: 2 });
   setTimeout(() => box.remove(), D*1.5 + 200);
 }
+/* the box (her drawing) has opened in game 1: r is the open doorway on screen. Game 2, already loaded, shows inside the
+   doorway, and we fly in until it fills the screen — the hat's door in reverse */
+/* stage 1 -> 2 through her red box (option drop 6): game 1 hands over the box's place; its door swings open onto game 2, already waiting
+   behind a doorway cut through game 1, and we fly in through it (the opposite of the hat at the start) */
+window.__boxOpen = info => {
+  if (!daily || cur !== 0) return false;
+  preload2();
+  const old = $('fr'), nf = pre2, gp = gapEl, play = $('play'), W = innerWidth, H = innerHeight;
+  const ov = document.createElement('div'); ov.style.cssText = 'position:fixed;inset:0;z-index:30;pointer-events:none;perspective:1400px';
+  const im = (src, extra) => { const i = document.createElement('img'); i.src = src; i.alt = ''; i.style.cssText = `position:absolute;left:${info.x}px;top:${info.y}px;width:${info.w}px;height:${info.h}px;${extra || ''}`; return i; };
+  const frame = im(info.frame), door = im(info.door, `transform-origin:${info.hinge*100}% 50%;backface-visibility:hidden`);
+  ov.append(frame, door); document.body.appendChild(ov);
+  const start = () => {
+    if (gp) gp.style.display = 'none';
+    nf.style.transition = 'none'; nf.style.transform = 'none'; nf.style.zIndex = 0;
+    old.style.position = 'absolute'; old.style.zIndex = 1;
+    const pts = info.poly.map(([u, v]) => `${(info.x + u*info.w).toFixed(1)} ${(info.y + v*info.h).toFixed(1)}`);
+    old.style.clipPath = `path(evenodd, "M0 0 H${W} V${H} H0 Z M${pts.join(' L')} Z")`;
+    PLAY('pop'); PLAY('whoosh', 700);
+    const OPEN = SP(950);
+    door.animate([{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(-84deg)', offset: .7 }, { transform: 'rotateY(-74deg)' }], { duration: OPEN, easing: 'cubic-bezier(.3,.8,.4,1)', fill: 'forwards' });
+    setTimeout(zoom, OPEN + SP(200));
+  };
+  const zoom = () => {
+    const cx = info.x + info.w*.5, cy = info.y + info.h*.56, ZT = SP(1300), ez = `transform ${ZT/1000}s cubic-bezier(.6,0,.4,1)`;
+    [old, ov].forEach(el => { el.style.transformOrigin = `${cx}px ${cy}px`; el.style.transition = ez; el.style.willChange = 'transform'; });
+    void old.offsetWidth; old.style.transform = ov.style.transform = 'scale(14)';
+    PLAY('whoosh', ZT);
+    setTimeout(() => {
+      done[0] = true; save();
+      old.remove(); ov.remove(); if (gp) gp.remove();
+      nf.id = 'fr'; nf.style.transition = nf.style.willChange = ''; nf.style.transform = ''; nf.style.zIndex = '';
+      pre2 = null; gapEl = null; cur = 1;
+      document.querySelectorAll('#jump button').forEach(x => x.classList.toggle('cur', +x.dataset.g === 1));
+      try { nf.contentWindow.postMessage({ go: true }, '*'); } catch(e) {}
+    }, ZT + 50);
+  };
+  /* swap the boxes only once the site's copy is decoded and game 2 is loaded, so nothing ever blinks */
+  const ready = Promise.all([frame.decode(), door.decode()]).catch(() => {});
+  const begin = () => ready.then(() => { try { old.contentDocument.getElementById('bigbox').style.visibility = 'hidden'; } catch(e) {} start(); });
+  if (pre2ok) begin(); else { let ran = false; const once = () => { if (!ran) { ran = true; begin(); } }; nf.addEventListener('load', () => setTimeout(once, 100), { once: true }); setTimeout(once, 3500); }
+  return true;
+};
 window.__rise = () => {
   if (!daily || cur !== 0) return false;
   preload2();

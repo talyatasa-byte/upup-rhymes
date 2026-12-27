@@ -273,7 +273,7 @@ function finale(){
    game 2's sky is the same blue, so the site simply carries on in it (no "stage done" card) */
 const FLOOR_BLUE = FLOORC || '#2C6ABB';
 function floodOut(){
-  if (OPT('drop', '1') === '5') return machineRun();
+  if (OPT('drop', '1') === '5' || OPT('drop', '1') === '6') return machineRun();
   $('say').classList.remove('on');
   $('cat').animate([
     { transform: 'translate(-250px,86px) rotate(0deg)' },
@@ -325,8 +325,29 @@ function machineRun(){
     const X2 = -MACHINE.w - 60, ez = 'cubic-bezier(.5,0,.9,.6)';
     m.animate([{ transform: `translate(${x1}px,${MACHINE.y}px)` }, { transform: `translate(${X2}px,${MACHINE.y}px)` }], { duration: EXIT, easing: ez, fill: 'forwards' });
     $('cat').animate([{ transform: `translate(${tx}px,${ty}px)` }, { transform: `translate(${tx + X2 - x1}px,${ty}px)` }], { duration: EXIT, easing: ez, fill: 'forwards' });
-    setTimeout(liftOff, EXIT*.6);
+    setTimeout(OPT('drop', '1') === '6' ? boxRun : liftOff, OPT('drop', '1') === '6' ? EXIT*.85 : EXIT*.6);
   }
+}
+/* option 6: her big red box drops from the sky, lands with a bump, and the site opens its door and flies us through into the kites' sky */
+const BOX = { frame: 'img/box-frame.webp', door: 'img/box-door.webp', w: 482, h: 534, y: 806 - 534, poly: [[0.9121, 0.1033], [0.8665, 0.1085], [0.6965, 0.1085], [0.5821, 0.1025], [0.5149, 0.1033], [0.5083, 0.1684], [0.5216, 0.1811], [0.5232, 0.2013], [0.5149, 0.2133], [0.4959, 0.2253], [0.4876, 0.2253], [0.4751, 0.2201], [0.4652, 0.2111], [0.4602, 0.2006], [0.461, 0.1901], [0.4718, 0.1796], [0.476, 0.1826], [0.4751, 0.1894], [0.4876, 0.1871], [0.4959, 0.1931], [0.4975, 0.1916], [0.4834, 0.1677], [0.4876, 0.1123], [0.4851, 0.1033], [0.2396, 0.1063], [0.0456, 0.1138], [0.0224, 0.1108], [0.029, 0.1475], [0.0307, 0.1819], [0.0199, 0.2829], [0.024, 0.4169], [0.0207, 0.5644], [0.0224, 0.6834], [0.0091, 0.8061], [0.0083, 0.8436], [0.0149, 0.9019], [0.0323, 0.9034], [0.0738, 0.9004], [0.0788, 0.8331], [0.0804, 0.8997], [0.0854, 0.9019], [0.097, 0.8997], [0.097, 0.8645], [0.102, 0.8196], [0.1036, 0.9019], [0.1227, 0.9012], [0.1227, 0.872], [0.1277, 0.8443], [0.1269, 0.899], [0.1294, 0.9034], [0.3823, 0.9109], [0.4461, 0.9094], [0.4826, 0.9139], [0.5763, 0.9162], [0.6434, 0.9124], [0.7529, 0.9117], [0.9005, 0.9027], [0.903, 0.8945], [0.893, 0.6789], [0.8789, 0.7567], [0.8698, 0.7874], [0.869, 0.7807], [0.8839, 0.7021], [0.8922, 0.637], [0.8905, 0.503], [0.893, 0.4109]], hinge: 0.0083 };
+function boxRun(){
+  const sp = ms => window.FX ? FX.sp(ms) : ms, x = 550 - BOX.w/2;
+  const b = document.createElement('div'); b.id = 'bigbox';
+  b.style.cssText = `position:absolute;left:0;top:0;width:${BOX.w}px;height:${BOX.h}px;z-index:45;transform-origin:50% 100%`;
+  b.innerHTML = `<img src="${BOX.frame}" alt="" style="position:absolute;inset:0;width:100%;height:100%"><img src="${BOX.door}" alt="" style="position:absolute;inset:0;width:100%;height:100%">`;
+  st.appendChild(b); PLAY('fall');
+  const FALL = sp(560);
+  b.animate([{ transform: `translate(${x}px,-760px)` }, { transform: `translate(${x}px,${BOX.y}px)` }], { duration: FALL, easing: 'cubic-bezier(.55,0,1,.45)', fill: 'forwards' });
+  setTimeout(() => {
+    PLAY('land'); sfx('BUMP!', x + BOX.w*.85, BOX.y + 40);
+    b.animate([{ transform: `translate(${x}px,${BOX.y}px) scale(1.06,.9)` }, { transform: `translate(${x}px,${BOX.y}px) scale(.98,1.03)` }, { transform: `translate(${x}px,${BOX.y}px)` }], { duration: 300, easing: 'ease-out' });
+    st.animate([{ translate: '0 0' }, { translate: '0 7px' }, { translate: '0 -3px' }, { translate: '0 0' }], { duration: 260 });
+  }, FALL);
+  setTimeout(() => {   /* hand the box over to the site, which cuts a doorway through this whole page */
+    const r = b.getBoundingClientRect(), abs = s => new URL(s, location.href).href; let ok = false;
+    try { ok = parent !== window && typeof parent.__boxOpen === 'function' && parent.__boxOpen({ x: r.left, y: r.top, w: r.width, h: r.height, frame: abs(BOX.frame), door: abs(BOX.door), poly: BOX.poly, hinge: BOX.hinge }); } catch(e) {}
+    if (!ok) liftOff();   /* the site hides this box itself, once its own copy is drawn */
+  }, FALL + sp(450));
 }
 function liftOff(){
   /* as he jumps, the whole screen slides up; inside the site the parent lifts this game and game 2 (kites and all) together */
@@ -342,7 +363,7 @@ function liftOff(){
 /* the site's rise into game 2 asks for this first: everything on the floor falls away (or pops) as the screen goes up.
    Returns how long to wait before the rise starts */
 window.__dropAll = function(style){
-  if (style === '0' || style === '5') return 0;
+  if (style === '0' || style === '5' || style === '6') return 0;
   const its = [...document.querySelectorAll('.it')]; if (!its.length) return 0;
   const sp = ms => window.FX ? FX.sp(ms) : ms;
   its.forEach((el, i) => {
