@@ -285,56 +285,77 @@ function floodOut(){
   setTimeout(liftOff, 150);
 }
 /* option "המכונה של החתול" (drop 5): her machine drives in and shoves everything off the floor, the cat jumps in and sits, and off they go; then the rise */
-const MACHINE = { src: 'img/machine.webp', w: 678, h: 460, y: 346, stop: 380, seat: 430 };
+const MACHINE = { src: 'img/machine.webp', front: 'img/machine-front.webp', w: 678, h: 460, y: 346, stop: 380, enter: 1500, jump: 750, exit: 1000,
+  seat: { x: 402, y: -126, s: 1 }, pile: { x: 10, y: 330, w: 150, h: 80 }, itemScale: .7, ballShrink: false };   /* her lab settings, 27.12 */
 function machineRun(){
   $('say').classList.remove('on');
   const sp = ms => window.FX ? FX.sp(ms) : ms;
-  const m = document.createElement('div'); m.id = 'machine';
-  m.style.cssText = `position:absolute;left:0;top:0;width:${MACHINE.w}px;height:${MACHINE.h}px;z-index:40;will-change:transform;transform:translate(1140px,${MACHINE.y}px)`;
-  m.innerHTML = `<img src="${MACHINE.src}" alt="" style="width:100%;height:100%;display:block">`; st.appendChild(m);
-  const ENTER = sp(1500), JUMP = sp(750), EXIT = sp(1000);
-  /* drive in; anything the scoop reaches is flung away to the left */
-  const its = [...document.querySelectorAll('.it')], ball = $('ballw'); let flung = new Set();
-  const fling = (el, isBall) => { flung.add(el); PLAY(isBall ? 'bounce' : 'pop');
-    const x0 = isBall ? 574 : parseFloat(el.style.left) || 800, dx = -x0 - 300 - Math.random()*300, dy = -380 - Math.random()*320;   /* clear out of the screen */
-    const ___ = 0, r = (Math.random() < .5 ? -1 : 1)*(360 + Math.random()*360);
-    el.animate([{ transform: isBall ? 'translateX(30px) rotate(28deg)' : (el.style.transform || 'none') }, { transform: `translate(${dx}px,${dy}px) rotate(${r}deg)` }],
-      { duration: sp(800), easing: 'cubic-bezier(.2,.6,.4,1)', fill: 'forwards' }); };
+  /* her machine in two layers: the back, then the cat, then the red front with the scoop (the cat sits inside, from the white–red line down) */
+  const lay = (id, src, z) => { const d = document.createElement('div'); d.id = id;
+    d.style.cssText = `position:absolute;left:0;top:0;width:${MACHINE.w}px;height:${MACHINE.h}px;z-index:${z};will-change:transform`;
+    d.innerHTML = `<img src="${src}" alt="" style="position:absolute;left:0;top:0;width:100%;height:100%;display:block">`; st.appendChild(d); return d; };
+  const m = lay('machine', MACHINE.src, 40), mf = lay('machinef', MACHINE.front, 42);
+  const pile = document.createElement('div'); pile.style.cssText = 'position:absolute;left:0;top:0;z-index:3'; mf.appendChild(pile);
+  const setM = (x, y) => { m.style.transform = mf.style.transform = `translate(${x}px,${y}px)`; };
+  setM(1140, MACHINE.y);
+  const cat = $('cat'); cat.style.zIndex = 43;   /* standing on the floor: in front of the whole machine */
+  const ENTER = sp(MACHINE.enter), JUMP = sp(MACHINE.jump), EXIT = sp(MACHINE.exit), P = MACHINE.pile;
+  /* drive in; whatever the scoop reaches hops into it and piles up (her lab settings) */
+  const sr0 = st.getBoundingClientRect(), K0 = sr0.width/st.offsetWidth;
+  const box = el => { const r = el.getBoundingClientRect(); return { x: (r.left - sr0.left)/K0, y: (r.top - sr0.top)/K0, w: r.width/K0, h: r.height/K0 }; };
+  const ballImg = $('ballw').querySelector('img') || $('ballw').firstElementChild;
+  const its = [...document.querySelectorAll('.it')].map(el => ({ el, b: box(el) }));
+  if (ballImg) its.push({ el: ballImg, b: box(ballImg), ball: true });
+  let k = 0, curX = 1140;
+  function collect(o){
+    o.got = true; const { w, h, x: sx, y: sy } = o.b, s = o.ball && !MACHINE.ballShrink ? 1 : MACHINE.itemScale;
+    const cols = Math.max(1, Math.floor(P.w/(45*MACHINE.itemScale))), c = k % cols, r = Math.floor(k/cols);
+    const to = { x: P.x + (c + .5)*P.w/cols - w*s/2 + (Math.random() - .5)*10, y: P.y + P.h - h*s - r*34*MACHINE.itemScale + (Math.random() - .5)*8, a: (Math.random() - .5)*40 };
+    const e = o.el.cloneNode(true); e.removeAttribute('id');
+    e.style.cssText = `position:absolute;left:${to.x}px;top:${to.y}px;width:${w}px;height:${h}px;margin:0;transition:none;transform-origin:0 0;z-index:${3 + k++}`;
+    pile.appendChild(e);
+    (o.ball ? $('ballw') : o.el).style.visibility = 'hidden';
+    if (o.ball) { const sh = document.querySelector('#rig > .sp'); sh && sh.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); }
+    const fx = sx - curX, fy = sy - MACHINE.y;   /* where it is now, seen from the machine */
+    e.animate([{ transform: `translate(${fx - to.x}px,${fy - to.y}px)` }, { transform: `translate(${(fx - to.x)/2}px,${(fy - to.y)/2 - 60}px) rotate(${to.a/2}deg) scale(${(1 + s)/2})`, offset: .5 },
+      { transform: `rotate(${to.a}deg) scale(${s})` }], { duration: sp(380), easing: 'ease-out', fill: 'forwards' });
+    PLAY(o.ball ? 'bounce' : 'tidy');
+  }
   PLAY('motor', ENTER);
   const t0 = performance.now(), x0 = 1140, x1 = MACHINE.stop;
   (function drive(now){
-    const u = Math.min(1, (now - t0)/ENTER), e = 1 - Math.pow(1 - u, 3), x = x0 + (x1 - x0)*e;
-    m.style.transform = `translate(${x}px,${MACHINE.y + Math.sin(now/45)*2}px)`;   /* a little engine shake */
-    its.forEach(el => { if (!flung.has(el) && parseFloat(el.style.left) > x - 20) fling(el); });
-    if (!flung.has(ball) && 600 > x - 20) { fling(ball, true); const sh = document.querySelector('#rig > .sp'); sh && sh.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); }   /* its shadow goes with it */
+    const u = Math.min(1, (now - t0)/ENTER), e = 1 - Math.pow(1 - u, 3), x = x0 + (x1 - x0)*e; curX = x;
+    setM(x, MACHINE.y + Math.sin(now/45)*2);   /* a little engine shake */
+    its.forEach(o => { if (!o.got && x + P.x + P.w*.5 <= o.b.x + o.b.w/2) collect(o); });
     if (u < 1) requestAnimationFrame(drive); else seat();
   })(t0);
-  /* the cat jumps in and sits behind the wheel (the machine hides his legs) */
+  /* the cat jumps in and sits inside, behind the red front */
   function seat(){
-    m.style.transform = `translate(${x1}px,${MACHINE.y}px)`;
-    const tx = x1 + MACHINE.seat - 593, ty = MACHINE.y + 330 - 649;
-    $('cat').animate([{ transform: 'translate(-250px,86px)' }, { transform: `translate(${(-250 + tx)/2}px,-160px) rotate(8deg)`, offset: .5 }, { transform: `translate(${tx}px,${ty}px)` }],
+    setM(x1, MACHINE.y);
+    const tx = x1 + MACHINE.seat.x - 432, ty = MACHINE.y + MACHINE.seat.y - 191, S = MACHINE.seat.s || 1;
+    const a = cat.animate([{ transform: 'translate(-250px,86px)' }, { transform: `translate(${(-250 + tx)/2}px,${Math.min(86, ty) - 200}px) rotate(8deg)`, offset: .5 }, { transform: `translate(${tx}px,${ty}px) scale(${S})` }],
       { duration: JUMP, easing: 'ease-in-out', fill: 'forwards' });
     setTimeout(() => { sfx('BOING!', 330, 470); PLAY('bounce'); }, 60);
-    setTimeout(() => { m.animate([{ transform: `translate(${x1}px,${MACHINE.y}px)` }, { transform: `translate(${x1}px,${MACHINE.y + 8}px)` }, { transform: `translate(${x1}px,${MACHINE.y}px)` }], { duration: 220 }); PLAY('land'); }, JUMP - 30);
-    setTimeout(() => drive2(tx, ty), JUMP + sp(250));
+    setTimeout(() => { cat.style.zIndex = 41;   /* he's in: now the red front hides him from the line down */
+      [m, mf].forEach(el => el.animate([{ translate: '0 0' }, { translate: '0 8px' }, { translate: '0 0' }], { duration: 220 })); PLAY('land'); }, JUMP - 30);
+    setTimeout(() => drive2(tx, ty, S), JUMP + sp(250));
   }
-  /* and off they go, out to the left, with the cat */
-  function drive2(tx, ty){
+  /* and off they go, out to the left, with the cat and the full scoop */
+  function drive2(tx, ty, S){
     PLAY('motor', EXIT); PLAY('whoosh', EXIT);
     const X2 = -MACHINE.w - 60, ez = 'cubic-bezier(.5,0,.9,.6)';
-    m.animate([{ transform: `translate(${x1}px,${MACHINE.y}px)` }, { transform: `translate(${X2}px,${MACHINE.y}px)` }], { duration: EXIT, easing: ez, fill: 'forwards' });
-    $('cat').animate([{ transform: `translate(${tx}px,${ty}px)` }, { transform: `translate(${tx + X2 - x1}px,${ty}px)` }], { duration: EXIT, easing: ez, fill: 'forwards' });
+    [m, mf].forEach(el => el.animate([{ transform: `translate(${x1}px,${MACHINE.y}px)` }, { transform: `translate(${X2}px,${MACHINE.y}px)` }], { duration: EXIT, easing: ez, fill: 'forwards' }));
+    cat.animate([{ transform: `translate(${tx}px,${ty}px) scale(${S})` }, { transform: `translate(${tx + X2 - x1}px,${ty}px) scale(${S})` }], { duration: EXIT, easing: ez, fill: 'forwards' });
     setTimeout(OPT('drop', '1') === '6' ? boxRun : liftOff, OPT('drop', '1') === '6' ? EXIT*.85 : EXIT*.6);
   }
 }
 /* option 6: her big red box drops from the sky, lands with a bump, and the site opens its door and flies us through into the kites' sky */
-const BOX = { frame: 'img/box-frame.webp', door: 'img/box-door.webp', w: 482, h: 534, y: 806 - 534, poly: [[0.9121, 0.1033], [0.8665, 0.1085], [0.6965, 0.1085], [0.5821, 0.1025], [0.5149, 0.1033], [0.5083, 0.1684], [0.5216, 0.1811], [0.5232, 0.2013], [0.5149, 0.2133], [0.4959, 0.2253], [0.4876, 0.2253], [0.4751, 0.2201], [0.4652, 0.2111], [0.4602, 0.2006], [0.461, 0.1901], [0.4718, 0.1796], [0.476, 0.1826], [0.4751, 0.1894], [0.4876, 0.1871], [0.4959, 0.1931], [0.4975, 0.1916], [0.4834, 0.1677], [0.4876, 0.1123], [0.4851, 0.1033], [0.2396, 0.1063], [0.0456, 0.1138], [0.0224, 0.1108], [0.029, 0.1475], [0.0307, 0.1819], [0.0199, 0.2829], [0.024, 0.4169], [0.0207, 0.5644], [0.0224, 0.6834], [0.0091, 0.8061], [0.0083, 0.8436], [0.0149, 0.9019], [0.0323, 0.9034], [0.0738, 0.9004], [0.0788, 0.8331], [0.0804, 0.8997], [0.0854, 0.9019], [0.097, 0.8997], [0.097, 0.8645], [0.102, 0.8196], [0.1036, 0.9019], [0.1227, 0.9012], [0.1227, 0.872], [0.1277, 0.8443], [0.1269, 0.899], [0.1294, 0.9034], [0.3823, 0.9109], [0.4461, 0.9094], [0.4826, 0.9139], [0.5763, 0.9162], [0.6434, 0.9124], [0.7529, 0.9117], [0.9005, 0.9027], [0.903, 0.8945], [0.893, 0.6789], [0.8789, 0.7567], [0.8698, 0.7874], [0.869, 0.7807], [0.8839, 0.7021], [0.8922, 0.637], [0.8905, 0.503], [0.893, 0.4109]], hinge: 0.0083 };
+const BOX = { frame: 'img/box-frame2.webp', door: 'img/box-door2.webp', hook: 'img/box-hook.webp', w: 482, h: 534, y: 806 - 534, poly: [[0.9121, 0.1033], [0.8665, 0.1085], [0.6965, 0.1085], [0.5821, 0.1025], [0.5149, 0.1033], [0.4851, 0.1033], [0.2396, 0.1063], [0.0456, 0.1138], [0.0224, 0.1108], [0.029, 0.1475], [0.0307, 0.1819], [0.0199, 0.2829], [0.024, 0.4169], [0.0207, 0.5644], [0.0224, 0.6834], [0.0091, 0.8061], [0.0083, 0.8436], [0.0149, 0.9019], [0.0323, 0.9034], [0.0738, 0.9004], [0.0788, 0.8331], [0.0804, 0.8997], [0.0854, 0.9019], [0.097, 0.8997], [0.097, 0.8645], [0.102, 0.8196], [0.1036, 0.9019], [0.1227, 0.9012], [0.1227, 0.872], [0.1277, 0.8443], [0.1269, 0.899], [0.1294, 0.9034], [0.3823, 0.9109], [0.4461, 0.9094], [0.5763, 0.9162], [0.6434, 0.9124], [0.7529, 0.9117], [0.9005, 0.9027], [0.903, 0.8945], [0.893, 0.6789], [0.8789, 0.7567], [0.8698, 0.7874], [0.869, 0.7807], [0.8839, 0.7021], [0.8922, 0.637], [0.8905, 0.503], [0.893, 0.4109]], hingeY: 0.9162, hookBox: [220, 27, 269, 121], hookPin: [22, 13] };
 function boxRun(){
   const sp = ms => window.FX ? FX.sp(ms) : ms, x = 550 - BOX.w/2;
   const b = document.createElement('div'); b.id = 'bigbox';
   b.style.cssText = `position:absolute;left:0;top:0;width:${BOX.w}px;height:${BOX.h}px;z-index:45;transform-origin:50% 100%`;
-  b.innerHTML = `<img src="${BOX.frame}" alt="" style="position:absolute;inset:0;width:100%;height:100%"><img src="${BOX.door}" alt="" style="position:absolute;inset:0;width:100%;height:100%">`;
+  b.innerHTML = `<img src="${BOX.frame}" alt="" style="position:absolute;inset:0;width:100%;height:100%"><img src="${BOX.door}" alt="" style="position:absolute;inset:0;width:100%;height:100%"><img src="${BOX.hook}" alt="" style="position:absolute;left:${BOX.hookBox[0]}px;top:${BOX.hookBox[1]}px;width:${BOX.hookBox[2] - BOX.hookBox[0]}px;height:${BOX.hookBox[3] - BOX.hookBox[1]}px">`;
   st.appendChild(b); PLAY('fall');
   const FALL = sp(560);
   b.animate([{ transform: `translate(${x}px,-760px)` }, { transform: `translate(${x}px,${BOX.y}px)` }], { duration: FALL, easing: 'cubic-bezier(.55,0,1,.45)', fill: 'forwards' });
@@ -345,7 +366,7 @@ function boxRun(){
   }, FALL);
   setTimeout(() => {   /* hand the box over to the site, which cuts a doorway through this whole page */
     const r = b.getBoundingClientRect(), abs = s => new URL(s, location.href).href; let ok = false;
-    try { ok = parent !== window && typeof parent.__boxOpen === 'function' && parent.__boxOpen({ x: r.left, y: r.top, w: r.width, h: r.height, frame: abs(BOX.frame), door: abs(BOX.door), poly: BOX.poly, hinge: BOX.hinge }); } catch(e) {}
+    try { ok = parent !== window && typeof parent.__boxOpen === 'function' && parent.__boxOpen({ x: r.left, y: r.top, w: r.width, h: r.height, frame: abs(BOX.frame), door: abs(BOX.door), hook: abs(BOX.hook), hookBox: BOX.hookBox.map((v, i) => v/(i % 2 ? BOX.h : BOX.w)), hookPin: [BOX.hookPin[0]/(BOX.hookBox[2] - BOX.hookBox[0]), BOX.hookPin[1]/(BOX.hookBox[3] - BOX.hookBox[1])], poly: BOX.poly, hingeY: BOX.hingeY }); } catch(e) {}
     if (!ok) liftOff();   /* the site hides this box itself, once its own copy is drawn */
   }, FALL + sp(450));
 }

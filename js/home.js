@@ -4,9 +4,9 @@ const st = $('st');
 function fit(){ if (!st) return; const K = Math.min(innerWidth/1101, innerHeight/826); st.style.transform = `translate(${(innerWidth-1101*K)/2}px,${(innerHeight-826*K)/2}px) scale(${K})`; }
 addEventListener('resize', fit); fit();
 
-const GAMES = [ { file: 'games/cat/?v=202612271608', name: 'Up Up with the Cat', skill: 'דיבור' },
-                { file: 'games/kites/?v=202612271608', name: 'Kite Rhymes', skill: 'קריאה' },
-                { file: 'games/books/?v=202612271608', name: 'What a Mess!', skill: 'שמיעה' } ];
+const GAMES = [ { file: 'games/cat/?v=202612271619', name: 'Up Up with the Cat', skill: 'דיבור' },
+                { file: 'games/kites/?v=202612271619', name: 'Kite Rhymes', skill: 'קריאה' },
+                { file: 'games/books/?v=202612271619', name: 'What a Mess!', skill: 'שמיעה' } ];
 const today = new Date().toISOString().slice(0, 10);
 let done = [false, false, false];
 try { const s = JSON.parse(localStorage.getItem('rhymes-' + today) || 'null'); if (Array.isArray(s)) done = s; } catch(e) {}
@@ -463,18 +463,27 @@ window.__boxOpen = info => {
   const old = $('fr'), nf = pre2, gp = gapEl, play = $('play'), W = innerWidth, H = innerHeight;
   const ov = document.createElement('div'); ov.style.cssText = 'position:fixed;inset:0;z-index:30;pointer-events:none;perspective:1400px';
   const im = (src, extra) => { const i = document.createElement('img'); i.src = src; i.alt = ''; i.style.cssText = `position:absolute;left:${info.x}px;top:${info.y}px;width:${info.w}px;height:${info.h}px;${extra || ''}`; return i; };
-  const frame = im(info.frame), door = im(info.door, `transform-origin:${info.hinge*100}% 50%;backface-visibility:hidden`);
-  ov.append(frame, door); document.body.appendChild(ov);
+  const frame = im(info.frame), door = im(info.door, `transform-origin:50% ${(info.hingeY || 1)*100}%`);
+  let hook = null;
+  if (info.hook) { const hb = info.hookBox; hook = document.createElement('img'); hook.src = info.hook; hook.alt = '';
+    hook.style.cssText = `position:absolute;left:${info.x + hb[0]*info.w}px;top:${info.y + hb[1]*info.h}px;width:${(hb[2] - hb[0])*info.w}px;height:${(hb[3] - hb[1])*info.h}px;transform-origin:${info.hookPin[0]*100}% ${info.hookPin[1]*100}%`; }
+  ov.append(frame, door); hook && ov.append(hook); document.body.appendChild(ov);
   const start = () => {
     if (gp) gp.style.display = 'none';
     nf.style.transition = 'none'; nf.style.transform = 'none'; nf.style.zIndex = 0;
     old.style.position = 'absolute'; old.style.zIndex = 1;
     const pts = info.poly.map(([u, v]) => `${(info.x + u*info.w).toFixed(1)} ${(info.y + v*info.h).toFixed(1)}`);
     old.style.clipPath = `path(evenodd, "M0 0 H${W} V${H} H0 Z M${pts.join(' L')} Z")`;
-    PLAY('pop'); PLAY('whoosh', 700);
-    const OPEN = SP(950);
-    door.animate([{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(-84deg)', offset: .7 }, { transform: 'rotateY(-74deg)' }], { duration: OPEN, easing: 'cubic-bezier(.3,.8,.4,1)', fill: 'forwards' });
-    setTimeout(zoom, OPEN + SP(200));
+    /* her marks: the hook swings up to the right, and then the door falls open forward, towards us, on its bottom edge */
+    const UNHOOK = hook ? SP(520) : 0, OPEN = SP(900);
+    if (hook) { PLAY('pop');
+      hook.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(12deg)', offset: .18 }, { transform: 'rotate(-128deg)', offset: .72 }, { transform: 'rotate(-104deg)' }],
+        { duration: UNHOOK, easing: 'ease-in-out', fill: 'forwards' }); }
+    setTimeout(() => { PLAY('whoosh', 700);
+      door.animate([{ transform: 'rotateX(0deg)' }, { transform: 'rotateX(-4deg)', offset: .12 }, { transform: 'rotateX(-88deg)', offset: .75 }, { transform: 'rotateX(-78deg)', offset: .88 }, { transform: 'rotateX(-86deg)' }],
+        { duration: OPEN, easing: 'cubic-bezier(.45,0,.6,1)', fill: 'forwards' });
+      setTimeout(() => PLAY('land'), OPEN*.72); }, UNHOOK);
+    setTimeout(zoom, UNHOOK + OPEN + SP(200));
   };
   const zoom = () => {
     const cx = info.x + info.w*.5, cy = info.y + info.h*.56, ZT = SP(1300), ez = `transform ${ZT/1000}s cubic-bezier(.6,0,.4,1)`;
