@@ -121,7 +121,7 @@ function kitesTo(a, b, ms, done){
     S.L.up = S.R.up = a + (b - a)*e; if (u < 1) requestAnimationFrame(f); else { S.L.up = S.R.up = b; done && done(); } })(t0);
 }
 function flyIn(then){ S.L.up = S.R.up = -1; PLAY('fly'); kitesTo(-1, 0, SPD(1000), then); }
-if (HOLD && KSTYLE !== '0') S.L.up = S.R.up = -1;   /* loaded early: the kites wait below and fly in when the game starts */
+if (HOLD && KSTYLE !== '0' && !/[?&]demo=end/.test(location.search)) S.L.up = S.R.up = -1;   /* loaded early: the kites wait below and fly in when the game starts */
 addEventListener('message', e => { if (e.data && e.data.go && HOLD) { HOLD = false;
   if (KSTYLE !== '0') { setTimeout(() => flyIn(() => { live = true; speak(SET[round].w); }), 150); }
   else { live = true; setTimeout(() => speak(SET[round].w), 350); } } });

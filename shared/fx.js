@@ -8,13 +8,14 @@ try { if (parent !== window && parent.FX) { window.FX = parent.FX; return; } } c
 const OPTS = [
   { k: 'sound', t: 'סאונד', v: [['A', 'קהל מריע'], ['B', 'צעצועים'], ['C', 'עדין'], ['0', 'בלי']] },
   { k: 'speed', t: 'קצב מעברים', v: [['1', 'רגיל'], ['2', 'מהיר'], ['3', 'מטורף']] },
-  { k: 'drop',  t: 'שלב 1←2: החפצים', v: [['1', 'נופלים'], ['2', 'קופצים ונופלים'], ['3', 'נעלמים בפוף'], ['0', 'נשארים']] },
+  { k: 'drop',  t: 'שלב 1←2: החפצים', v: [['4', 'בלגן: נכנסים מכל הצדדים'], ['1', 'נופלים'], ['2', 'קופצים ונופלים'], ['3', 'נעלמים בפוף'], ['0', 'נשארים']] },
+  { k: 'hall', t: 'מסדרון (שלב 2←3)', v: [['2', 'רעידות + מילים קומיות'], ['1', 'רגיל']] },
   { k: 'kites', t: 'עפיפונים בין סיבובים', v: [['1', 'עפים למעלה'], ['2', 'עפים לצדדים'], ['0', 'מתחלפים במקום']] },
-  { k: 'cards', t: 'כרטיסי מילים (שלב 1)', v: [['1', 'רגיל'], ['2', 'גדול'], ['3', 'ענק']] },
+  { k: 'cards', t: 'כרטיסי מילים (שלב 1)', v: [['4', 'בריבועים: כרטיס'], ['5', 'בריבועים: מילה חופשית'], ['2', 'גדול למטה'], ['3', 'ענק למטה'], ['1', 'רגיל']] },
   { k: 'frame', t: 'עפיפון חתוך (שלב 2)', v: [['1', 'בלי חיתוך'], ['2', 'בלי חיתוך + קטן יותר'], ['0', 'כמו קודם']] },
-  { k: 'books', t: 'ספרים (שלב 3)', v: [['1', 'כמו קודם'], ['2', 'שונים + ציור מציץ במגע'], ['3', 'שונים + ציור מציץ תמיד']] } ];
-const DEF = { sound: 'A', speed: '2', drop: '1', kites: '1', cards: '2', frame: '1', books: '2' };
-const KEY = 'fxOpt1';
+  { k: 'books', t: 'ספרים (שלב 3)', v: [['4', 'ציור על הכריכה'], ['2', 'ציור מציץ במגע'], ['3', 'ציור מציץ תמיד'], ['1', 'כמו קודם']] } ];
+const DEF = { sound: 'A', speed: '2', drop: '4', hall: '2', kites: '1', cards: '4', frame: '1', books: '4' };
+const KEY = 'fxOpt2';
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e) { return {}; } };
 function opt(k){ try { const q = new URLSearchParams(location.search).get(k); if (q) return q; } catch(e) {} const o = read(); return o[k] !== undefined ? o[k] : DEF[k]; }
 function setOpt(k, v){ const o = read(); o[k] = v; try { localStorage.setItem(KEY, JSON.stringify(o)); } catch(e) {} }
@@ -88,6 +89,8 @@ const SND = {
   whoosh(len){ const t = C.currentTime + .01, L = (len || 600)/1000;
     noise(t, L, { f: 300, to: 3200, q: 1.4, vol: .35, a: L*.55 }); noise(t, L, { type: 'lowpass', f: 500, to: 1400, q: .7, vol: .2, a: L*.5 }); },
   land(){ const t = C.currentTime + .01; tone(140, t, .18, { to: 48, vol: .4 }); noise(t, .09, { type: 'lowpass', f: 380, q: .8, vol: .3 }); },
+  bounce(){ const t = C.currentTime + .005;   /* a rubber ball: a round 'bop' that drops in pitch, with a hollow ring */
+    tone(330, t, .16, { to: 150, glide: .09, vol: .32 }); tone(880, t, .09, { to: 620, vol: .06 }); noise(t, .04, { type: 'lowpass', f: 600, q: .7, vol: .14 }); },
   boing(){ const t = C.currentTime + .01; tone(160, t, .5, { to: 420, glide: .12, vib: .12, vibF: 14, vol: .16 }); },
   pop(){ const t = C.currentTime + .01; tone(380, t, .09, { to: 950, vol: .18 }); },
   fly(){ const t = C.currentTime + .01;   /* a kite catching the wind: a soft rising whistle that flutters */
@@ -116,7 +119,7 @@ function panel(){
 #fxopts .try button{font:inherit;font-size:12px;border:0;background:#eee;border-radius:6px;padding:2px 7px;margin:0 0 3px 3px;cursor:pointer}
 #fxopts .note{font-size:12px;opacity:.7;max-width:270px}</style>
 <div class="box">${OPTS.map(o => `<div class="row" data-k="${o.k}"><b>${o.t}</b>${o.v.map(([v, l]) => `<button data-v="${v}">${l}</button>`).join('')}</div>`).join('')}
-<div class="try"><b style="font-weight:700">להקשיב:</b><br>${[['win', 'חרוז נכון'], ['stage', 'סוף שלב'], ['oops', 'טעות'], ['whoosh', 'ווש'], ['land', 'נחיתה'], ['boing', 'קפיצה'], ['fly', 'עפיפון'], ['fall', 'נפילה'], ['pop', 'פופ'], ['flip', 'דפים']].map(([n, l]) => `<button data-p="${n}">${l}</button>`).join('')}</div>
+<div class="try"><b style="font-weight:700">להקשיב:</b><br>${[['win', 'חרוז נכון'], ['stage', 'סוף שלב'], ['oops', 'טעות'], ['whoosh', 'ווש'], ['land', 'נחיתה'], ['bounce', 'כדור קופץ'], ['boing', 'בוינג'], ['fly', 'עפיפון'], ['fall', 'נפילה'], ['pop', 'פופ'], ['flip', 'דפים']].map(([n, l]) => `<button data-p="${n}">${l}</button>`).join('')}</div>
 <p class="note">הבחירה נשמרת בדפדפן הזה. שינוי בשלב שכבר פתוח יחול מהפעם הבאה שהוא נטען.</p></div>`;
   P.insertAdjacentHTML('afterbegin', '<button class="tg">⚙ אופציות</button>');
   document.body.appendChild(P);

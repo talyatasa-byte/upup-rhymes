@@ -15,13 +15,15 @@ const PAIRS = [
 const HATTOP = [601, 200];
 /* what the recogniser often writes when a child (with an Israeli accent) says the word */
 const ACCEPT = { fish:['fish','fishes','fist','fit','fresh','feesh','fiche','phish'], rake:['rake','rakes','rack','wreck','rick','rate','raid','race'], fox:['fox','foxes','foxs','fax','faxes','folks','fogs','fog','fucks','fuck','fux','vox','focks','fock','fawks','faux','fuchs','fooks','fork','forks','fokes','fos','fogs','socks','facts','fx','fxs','fs','f'],
-  hook:['hook','hooks','hooked','hug','huck','hulk','hood','hoop','huk','hok','hawk','hoke','hoek','look','looks','cook','took','hoot','hoof','whoop','who','hooke','hooker'], cat:['cat','cats','kat','cut','kit'], dish:['dish','dishes','this','deesh','dis','ditch','dash','fish dish','tish','diss'], cake:['cake','cakes','kate','keck','kick','cave','case','gate','cape','cak','caked'],
+  hook:['hook','hooks','hooked','hug','huck','hulk','hood','hoop','huk','hok','hawk','hoke','hoek','look','looks','cook','took','hoot','hoof','whoop','who','hooke','hooker','hope','hopes','hop','hole','hold','hull','huge','hugh','hoods','hooky','hookah','hock','hockey','hawks','huh','uk','ok','oak','hoke','whoa','hooch','hoo'], cat:['cat','cats','kat','cut','kit'], dish:['dish','dishes','this','deesh','dis','ditch','dash','fish dish','tish','diss'], cake:['cake','cakes','kate','keck','kick','cave','case','gate','cape','cak','caked'],
   box:['box','boxes','bocks','bucks','backs','pox'], book:['book','books','buck'], hat:['hat','hats','that','hut','hot','had','haat','hatt','head'] };
 /* fuzzy match: a heard word counts for the option it is clearly closest to (never for the cat's own question word) */
 function lev(a, b){ const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i]); for (let j = 1; j <= n; j++) d[0][j] = j;
   for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1)); return d[m][n]; }
 function nearest(w, opts, avoid, right){
-  if (!w) return null; let best = null, bd = 1;
+  if (!w) return null;
+  /* hook is hard for the recogniser: in its round anything starting with an h- or wh- sound (and not rake) counts */
+  if (right === 'hook' && opts.includes('hook') && /^(h[aeiouwy]|wh|oo)/.test(w) && !(ACCEPT.rake || []).includes(w)) return 'hook'; let best = null, bd = 1;
   for (const c of [...opts, avoid]) for (const v of (ACCEPT[c] || [c])) { const d = v === w ? 0 : lev(w, v) / Math.max(w.length, v.length); if (d < bd) { bd = d; best = c; } }
   if (!best || best === avoid) return null;
   if (bd === 0) return best;
@@ -61,14 +63,40 @@ function drop(name, xy, level, parent, pi, done){
   el.style.transition = 'top .8s cubic-bezier(.5,0,.55,1.22), transform .5s cubic-bezier(.3,1.6,.5,1)';
   (parent || $('items')).appendChild(el);
   requestAnimationFrame(() => requestAnimationFrame(() => el.style.top = y+'px'));
-  setTimeout(() => { el.style.transform = `rotate(${(Math.random()-.5)*12}deg)`; hop(); PLAY('land'); done && done(); }, 820);
+  setTimeout(() => { el.style.transform = `rotate(${(Math.random()-.5)*12}deg)`; hop(); done && done(); }, 820);
 }
 let hopT = -10, hatOn = 0;
 const HATLAND = { x: 3.84, y: 36.8, r: 0 };
-function hop(){ hopT = performance.now(); }
+let lastBop = 0;
+function hop(){ hopT = performance.now(); if (hopT - lastBop > 140) { lastBop = hopT; try { window.FX && FX.play('bounce'); } catch(e) {} } }
 /* sound and options from the site (shared/fx.js); silent and unchanged without it */
 const PLAY = (n, a) => { try { window.FX && FX.play(n, a); } catch(e) {} }, OPT = (k, d) => window.FX ? FX.opt(k) : d;
-document.documentElement.classList.add('cards-' + OPT('cards', '1'));
+const CARDS = OPT('cards', '1'); document.documentElement.classList.add('cards-' + CARDS);
+/* her boxes: where each word sits (centre, in % of the screen) and how big; DEV ✎ מילים lets her drag and resize them */
+const CLAY0 = { c0: { x: 17.7, y: 45.6, s: 1 }, c1: { x: 80.5, y: 49.9, s: 1 } };
+const CLAYKEY = 'cardLayout1';
+function clay(){ try { return JSON.parse(localStorage.getItem(CLAYKEY) || 'null') || CLAY0; } catch(e) { return CLAY0; } }
+function applyClay(L){ for (const c of ['c0', 'c1']) { const v = L[c] || CLAY0[c], el = $(c); el.style.setProperty('--x', v.x + 'vw'); el.style.setProperty('--y', v.y + 'vh'); el.style.setProperty('--s', v.s); } }
+if (CARDS === '4' || CARDS === '5') { document.body.appendChild($('cards')); applyClay(clay());
+  const bar = document.createElement('div'); bar.id = 'cedit';
+  bar.innerHTML = '<button data-a="edit">✎ מילים</button><button data-a="save">שמירה</button><button data-a="copy">העתקת מיקומים</button><button data-a="reset">איפוס</button>';
+  document.body.appendChild(bar);
+  let editing = false, drag = null, shown = '';
+  const read = () => { const L = {}; for (const c of ['c0', 'c1']) { const el = $(c); L[c] = { x: +parseFloat(el.style.getPropertyValue('--x')).toFixed(2), y: +parseFloat(el.style.getPropertyValue('--y')).toFixed(2), s: +(+el.style.getPropertyValue('--s') || 1).toFixed(3) }; } return L; };
+  bar.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; ev.stopPropagation(); const a = b.dataset.a;
+    if (a === 'edit') { editing = !editing; b.classList.toggle('on', editing); $('cards').classList.toggle('editing', editing);
+      if (editing) { shown = $('cards').style.display; $('cards').style.display = 'block'; if (!$('c0').textContent) { $('c0').textContent = 'fish'; $('c1').textContent = 'hook'; } }
+      else $('cards').style.display = shown; }
+    if (a === 'save') { try { localStorage.setItem(CLAYKEY, JSON.stringify(read())); } catch(e) {} b.textContent = 'נשמר ✓'; setTimeout(() => b.textContent = 'שמירה', 1200); }
+    if (a === 'copy') { const tx = JSON.stringify(read()); (navigator.clipboard ? navigator.clipboard.writeText(tx) : Promise.reject()).then(() => { b.textContent = 'הועתק ✓'; }, () => prompt('העתיקי:', tx)); setTimeout(() => b.textContent = 'העתקת מיקומים', 1500); }
+    if (a === 'reset') { try { localStorage.removeItem(CLAYKEY); } catch(e) {} applyClay(CLAY0); } });
+  for (const c of ['c0', 'c1']) { const el = $(c);
+    el.addEventListener('pointerdown', ev => { if (!editing) return; ev.preventDefault(); ev.stopImmediatePropagation(); el.setPointerCapture(ev.pointerId); drag = { el, x: ev.clientX, y: ev.clientY }; }, true);
+    el.addEventListener('pointermove', ev => { if (!drag || drag.el !== el) return; const dx = (ev.clientX - drag.x)/innerWidth*100, dy = (ev.clientY - drag.y)/innerHeight*100; drag.x = ev.clientX; drag.y = ev.clientY;
+      el.style.setProperty('--x', (parseFloat(el.style.getPropertyValue('--x')) + dx) + 'vw'); el.style.setProperty('--y', (parseFloat(el.style.getPropertyValue('--y')) + dy) + 'vh'); });
+    el.addEventListener('pointerup', () => { drag = null; });
+    el.addEventListener('click', ev => { if (editing) ev.stopImmediatePropagation(); }, true);
+    el.addEventListener('wheel', ev => { if (!editing) return; ev.preventDefault(); const s0 = +el.style.getPropertyValue('--s') || 1; el.style.setProperty('--s', Math.max(.3, Math.min(3, s0*(ev.deltaY < 0 ? 1.05 : 1/1.05)))); }, { passive: false }); } }
 
 function nextRound(){
   const r = PAIRS[round];
@@ -247,7 +275,7 @@ function floodOut(){
     { transform: 'translate(-250px,-70px) rotate(-4deg)', offset: .55 },
     { transform: 'translate(-250px,98px) rotate(0deg) scaleY(.9)', offset: .9 },
     { transform: 'translate(-250px,86px) rotate(0deg)' } ], { duration: 900, easing: 'ease-in-out', fill: 'forwards' });
-  setTimeout(() => { sfx('BOING!', 260, 480); PLAY('boing'); }, 120);
+  setTimeout(() => { sfx('BOING!', 260, 480); PLAY('bounce'); }, 120);
   /* as he jumps, the whole screen slides up; inside the site the parent lifts this game and game 2 (kites and all) together */
   setTimeout(() => {
     let lifted = false; try { lifted = parent !== window && typeof parent.__rise === 'function' && parent.__rise(); } catch(e) {}
@@ -383,12 +411,22 @@ $('cat').animate([
   { translate: '0 14px', rotate: '0deg', scale: '1.07 .9', offset: .82 },
   { translate: '0 -10px', rotate: '0deg', scale: '.97 1.04', offset: .92 },
   { translate: '0 0', rotate: '0deg', scale: '1 1' } ], { duration: 950, delay: 900, easing: 'cubic-bezier(.35,0,.5,1)', fill: 'backwards' });
-setTimeout(() => sfx('BOING!', 640, 470), 1690);
+setTimeout(() => { sfx('BOING!', 640, 470); PLAY('bounce'); }, 1690);
 setTimeout(() => { st.classList.remove('arrive'); begin(); }, 2100);
 }
 /* inside the site the room loads early behind the hat's door (so the doorway never shows an empty white page);
    the ball and the cat come in only when the door opens */
-if ((function(){ try { const f = window.frameElement; return !!(f && (f.name === 'pre' || f.dataset.pre === '1')); } catch(e) { return false; } })()) {
+if (/[?&]demo=rise/.test(location.search)) {   /* DEV preview of 1 -> 2: everything already on the floor, he hops off, the screen rises */
+  try { parent.postMessage({ rhyme: 'soon' }, '*'); } catch(e) {}
+  const SPOTS = [[772, 770], [818, 808], [866, 772], [912, 808], [960, 770], [1006, 808], [1052, 772], [1072, 812]];
+  ['dish', 'fish', 'rake', 'cake', 'box', 'fox', 'book', 'hook'].forEach((n, i) => { const im = IMG[n]; if (!im) return; const el = document.createElement('div'); el.className = 'it';
+    el.innerHTML = `<img src="${im.src}" alt="" style="width:100%;height:100%;display:block">`; el.style.cssText = `width:${im.w}px;height:${im.h}px;margin:${-im.h/2}px 0 0 ${-im.w/2}px;left:${SPOTS[i][0]}px;top:${SPOTS[i][1] - im.h/2}px;z-index:${SPOTS[i][1] > 790 ? 27 : 25};transform:rotate(${(Math.random() - .5)*8}deg)`;
+    el.dataset.h = im.h; st.appendChild(el); });
+  playing = true; hatOn = performance.now() - 3000;
+  setTimeout(() => { playing = false; $('cat').style.transform = 'none'; $('cat').animate([{ transform: 'translate(-250px,86px)' }, { transform: 'translate(-250px,86px)' }], { duration: 1, fill: 'forwards' });
+    $('ballw').animate([{ transform: 'translateX(30px) rotate(28deg)' }, { transform: 'translateX(30px) rotate(28deg)' }], { duration: 1, fill: 'forwards' }); }, 120);
+  setTimeout(floodOut, 1300);
+} else if ((function(){ try { const f = window.frameElement; return !!(f && (f.name === 'pre' || f.dataset.pre === '1')); } catch(e) { return false; } })()) {
   $('cat').style.visibility = 'hidden'; $('ballw').style.visibility = 'hidden'; const sh0 = document.querySelector('#rig > .sp'); if (sh0) sh0.style.visibility = 'hidden';
   addEventListener('message', function go(e){ if (e.data && e.data.go) { removeEventListener('message', go); arrive(); } });
 } else arrive();

@@ -59,6 +59,21 @@ html.cards-2 #cards{gap:250px;bottom:22px}
 html.cards-2 .card{min-width:230px;height:104px;font-size:82px;border-width:4px;border-radius:24px 28px 22px 26px;padding:0 26px 8px;box-shadow:5px 5px 0 var(--ink)}
 html.cards-3 #cards{gap:290px;bottom:18px}
 html.cards-3 .card{min-width:300px;height:142px;font-size:118px;border-width:5px;border-radius:30px 36px 28px 34px;padding:0 32px 12px;box-shadow:6px 6px 0 var(--ink)}
+/* her layout: each word big in its own space, left and right of the cat (positions in screen %, dragged in ✎ מילים) */
+html.cards-4 #cards,html.cards-5 #cards{position:fixed;inset:0;z-index:30;pointer-events:none;display:block}
+html.cards-4 .card,html.cards-5 .card{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%) scale(var(--s,1));pointer-events:auto;white-space:nowrap}
+html.cards-4 .card{min-width:24vw;height:24vh;font-size:16vh;border:.7vh solid var(--ink);border-radius:3vh 3.6vh 2.8vh 3.4vh;padding:0 3vh 2vh;box-shadow:1.2vh 1.2vh 0 var(--ink)}
+html.cards-5 .card{min-width:0;height:auto;border:0;background:none;font-family:'Luckiest',sans-serif;font-size:22vh;padding:2vh 3vh 0;color:#fff;-webkit-text-stroke:.6vh var(--ink);paint-order:stroke fill;text-shadow:-0.1vh 0.1vh 0 var(--ink),-0.2vh 0.2vh 0 var(--ink),-0.3vh 0.3vh 0 var(--ink),-0.4vh 0.4vh 0 var(--ink),-0.5vh 0.5vh 0 var(--ink),-0.6vh 0.6vh 0 var(--ink),-0.7vh 0.7vh 0 var(--ink),-0.8vh 0.8vh 0 var(--ink),-0.9vh 0.9vh 0 var(--ink)}
+html.cards-5 .card.good{background:none;color:#FFE15A}
+html.cards-4 .card.good,html.cards-5 .card.good{animation:yay2 .5s cubic-bezier(.3,1.8,.5,1)}
+html.cards-4 .card.bad,html.cards-5 .card.bad{animation:nope2 .4s}
+@keyframes yay2{40%{transform:translate(-50%,-50%) scale(calc(var(--s,1)*1.15)) rotate(-4deg)}}
+@keyframes nope2{25%{transform:translate(calc(-50% - 2vw),-50%) scale(var(--s,1)) rotate(-3deg)}75%{transform:translate(calc(-50% + 2vw),-50%) scale(var(--s,1)) rotate(3deg)}}
+#cards.editing .card{outline:.4vh dashed #FFE15A;outline-offset:.6vh;cursor:move;animation:none!important}
+#cedit{position:fixed;left:10px;top:48px;z-index:120;display:none;gap:6px;font:400 14px 'FrankG',serif;direction:rtl;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:4px 8px}
+#cedit button{font:inherit;border:1.5px solid var(--ink);border-radius:999px;background:#fff;padding:1px 10px;cursor:pointer}
+#cedit button.on{background:#FFE15A}
+html.dev.cards-4 #cedit,html.dev.cards-5 #cedit{display:flex}
 html.cards-2 .card.good,html.cards-3 .card.good{animation:yay .5s cubic-bezier(.3,1.8,.5,1)}
 @keyframes yay{0%{transform:scale(1)}40%{transform:scale(1.18) rotate(-4deg)}100%{transform:none}}
 @keyframes nope{25%{transform:translateX(-12px) rotate(-3deg)}75%{transform:translateX(12px) rotate(3deg)}}

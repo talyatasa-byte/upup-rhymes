@@ -4,9 +4,9 @@ const st = $('st');
 function fit(){ if (!st) return; const K = Math.min(innerWidth/1101, innerHeight/826); st.style.transform = `translate(${(innerWidth-1101*K)/2}px,${(innerHeight-826*K)/2}px) scale(${K})`; }
 addEventListener('resize', fit); fit();
 
-const GAMES = [ { file: 'games/cat/?v=202612271131', name: 'Up Up with the Cat', skill: 'דיבור' },
-                { file: 'games/kites/?v=202612271131', name: 'Kite Rhymes', skill: 'קריאה' },
-                { file: 'games/books/?v=202612271131', name: 'What a Mess!', skill: 'שמיעה' } ];
+const GAMES = [ { file: 'games/cat/?v=202612271154', name: 'Up Up with the Cat', skill: 'דיבור' },
+                { file: 'games/kites/?v=202612271154', name: 'Kite Rhymes', skill: 'קריאה' },
+                { file: 'games/books/?v=202612271154', name: 'What a Mess!', skill: 'שמיעה' } ];
 const today = new Date().toISOString().slice(0, 10);
 let done = [false, false, false];
 try { const s = JSON.parse(localStorage.getItem('rhymes-' + today) || 'null'); if (Array.isArray(s)) done = s; } catch(e) {}
@@ -47,7 +47,7 @@ function hallway(){
   old.style.willChange = 'transform';
   /* while the books room loads out of sight, the cat cheers; the kite lets go as he finishes */
   let started = false;
-  const start = () => { if (started) return; started = true;
+  const start = () => { if (started || !pan.isConnected) return; started = true;
     try { kite = old.contentWindow.releaseKite && old.contentWindow.releaseKite('L'); } catch(err) {}
     PLAY('fly'); setTimeout(() => PLAY('whoosh', SP(1800)), SP(900)); flight(); };
   try { const u = catVoice(new SpeechSynthesisUtterance('Wow! That is not all!')); u.onend = () => setTimeout(start, 150);
@@ -61,15 +61,21 @@ function hallway(){
   const ease = x => x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3)/2, cl = x => Math.max(0, Math.min(1, x));
   const T = SP(6300), Q = T/6300, t0 = performance.now();   /* every time below follows the chosen pace */
   const kx0 = kite ? X0 + kite.x : 0, ky0 = kite ? kite.y : 0;
+  const HALLHITS = [{ u: .18, w: 'SWISH!', s: 'whoosh', p: .6, dy: -60 }, { u: .42, w: 'BUMP!', s: 'bounce', p: 1, dy: -40 }, { u: .66, w: 'WOBBLE!', s: 'boing', p: .8, dy: 60 }, { u: .9, w: 'CRASH!', s: 'land', p: 1.4, dy: 80 }];
   const sx = ox + (PX + 518)*K - (kite ? kite.w/2 : 0), sy = oy + 300*K - (kite ? kite.h*.3 : 0);   /* above the stool with the flowers */
   document.querySelectorAll('#jump button').forEach(x => x.classList.toggle('cur', +x.dataset.g === 2));
   (function step(now){
+    if (!pan.isConnected) { fly && fly.remove(); return; }   /* a dev preview button cut it short */
     const ms = (now - t0)/Q, c = X0*ease(cl((ms - 350)/6300));
     inner.style.transform = `translateX(${c - X0}px)`; old.style.transform = `translateX(${c}px)`;
     if (fly) {
       const u = ease(cl((ms - 150)/4400)), v = cl((ms - 4150)/1250);
       let x = kx0 + (sx - kx0)*u, y = ky0 + (sy - ky0)*u + Math.sin(ms/330)*14*K*(1 - v);
       if (v > 0 && !fly.up) { fly.up = 1; PLAY('fly'); }
+      if (window.FX && FX.opt('hall') === '2') HALLHITS.forEach(h => { if (!h.done && u >= h.u) { h.done = true;
+        const fx = x - X0 + c + kite.w/2, fy = y + kite.h*.3;
+        hsfx(h.w, fx + (h.dx || 0)*K, fy + (h.dy || 0)*K, 'kn'); PLAY(h.s);
+        pan.animate([{ translate: '0 0' }, { translate: `${-7*h.p}px ${4*h.p}px` }, { translate: `${6*h.p}px ${-4*h.p}px` }, { translate: `${-3*h.p}px ${2*h.p}px` }, { translate: '0 0' }], { duration: 320 }); } });
       let r = -8 + Math.sin(ms/330)*9 - u*10;
       y -= v*v*(sy + kite.h + 160); x -= v*90*K; r += v*25;
       fly.style.transform = `translate(${x - X0 + c}px,${y}px) rotate(${r}deg)`;
@@ -163,7 +169,7 @@ const doorClass = () => { HAT.classList.add('d3'); };
   const tzb = d.querySelector('.tz'), tzp = () => { tzb.textContent = 'טיזר: ' + (localStorage.getItem('teaserOn') === '1' ? 'כן' : 'לא'); }; tzp();
   tzb.addEventListener('click', ev => { ev.stopPropagation(); try { localStorage.setItem('teaserOn', localStorage.getItem('teaserOn') === '1' ? '0' : '1'); } catch(e) {} tzp(); }); })();
 /* soft door knocks, made in the browser (no audio files) */
-const KNOCK = { taps: 2, gap: .22, f: 90, band: 380, dec: .12, vol: .5 };   /* her pick: muffled */
+const KNOCK = { taps: 2, gap: .22, f: 90, band: 380, dec: .12, vol: 1 };   /* her pick: muffled; louder after her note */
 let KCTX = null;
 function kctx(){ if (!KCTX) { try { KCTX = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {} } if (KCTX && KCTX.state === 'suspended') KCTX.resume(); return KCTX; }
 ['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, () => kctx(), { passive: true }));   // browsers only play sound after a first tap
@@ -179,6 +185,11 @@ function knockSound(taps){
     for (let j = 0; j < d.length; j++) d[j] = (Math.random()*2 - 1) * Math.pow(1 - j/d.length, 6);
     n.buffer = buf; const fl = c.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = k.band; fl.Q.value = 1.2;
     const ng = c.createGain(); ng.gain.value = k.vol*.9*accent; n.connect(fl).connect(ng).connect(c.destination); n.start(t);
+    /* the wood itself: a short knock around 200-900 Hz, which small speakers can play (the deep thump alone was too quiet on a laptop) */
+    const w = c.createOscillator(), wg = c.createGain(); w.type = 'triangle'; w.frequency.setValueAtTime(240, t); w.frequency.exponentialRampToValueAtTime(170, t + .05);
+    wg.gain.setValueAtTime(0, t); wg.gain.linearRampToValueAtTime(.55*accent, t + .003); wg.gain.exponentialRampToValueAtTime(.001, t + .09); w.connect(wg).connect(c.destination); w.start(t); w.stop(t + .12);
+    const n2 = c.createBufferSource(); n2.buffer = buf; const f2 = c.createBiquadFilter(); f2.type = 'bandpass'; f2.frequency.value = 850; f2.Q.value = 2.5;
+    const g2 = c.createGain(); g2.gain.value = .9*accent; n2.connect(f2).connect(g2).connect(c.destination); n2.start(t);
   }
 }
 kctx();   // ready the sound early; it plays at once wherever the browser allows
@@ -206,10 +217,10 @@ function intro(){
   htimers.forEach(clearTimeout); htimers.length = 0; opened = false;
   HAT.className = ''; doorClass(); HAT.style.transition = ''; HAT.style.transform = 'none';
   const ws = [...document.querySelectorAll('#tease span')]; ws.forEach(w => w.classList.remove('on'));
-  const gap = SP(260), GL = SP(5400);   /* the chosen pace sets the words' rhythm and the glide down the stripes */
+  const gap = SP(220), GL = SP(3000);   /* her note: the words come, then a quick ride down */   /* the chosen pace sets the words' rhythm and the glide down the stripes */
   ws.forEach((w, i) => hat(SP(400) + i*gap, () => { w.classList.add('on'); PLAY('pop'); }));
-  let t = SP(400) + ws.length*gap + SP(1500);
-  hat(t, () => { HAT.style.transition = `transform ${GL/1000}s cubic-bezier(.45,0,.3,1)`; HAT.classList.add('scroll'); HAT.style.transform = 'translateY(-107.4vh)'; PLAY('whoosh', Math.min(GL, 1400)); });
+  let t = SP(400) + ws.length*gap + SP(700);
+  hat(t, () => { HAT.style.transition = `transform ${GL/1000}s cubic-bezier(.6,0,.25,1)`; HAT.classList.add('scroll'); HAT.style.transform = 'translateY(-107.4vh)'; PLAY('whoosh', Math.min(GL, 1400)); });
   hat(t + GL - 60, () => { PLAY('land'); HAT.animate([{ translate: '0 0' }, { translate: '0 1.2vh' }, { translate: '0 0' }], { duration: 260, easing: 'ease-out' }); });   /* it lands on the door with a little bump */
   /* the knocks start the moment the glide down settles on the door, on a fixed clock so they never wait */
   hat(t + GL + 150, knock);
@@ -381,6 +392,26 @@ function camHelp(why){
 $('homeBtn').addEventListener('click', home);
 document.querySelector('#end .eh').addEventListener('click', home);
 $('jumpEnd').addEventListener('click', () => endScreen());
+/* DEV ONLY: watch a transition again without playing the game (the buttons under מעבר:) */
+document.body.appendChild($('jump')); $('jump').style.zIndex = 90;   /* the dev buttons stay on top, on the hat screen too */
+const withQ = (f, q) => f + (f.includes('?') ? '&' : '?') + q;
+function resetPlay(){ document.querySelectorAll('#play iframe:not(#fr)').forEach(x => x.remove()); [...$('play').children].forEach(x => { if (x.tagName === 'DIV' && !x.id) x.remove(); });
+  document.querySelectorAll('body > img').forEach(x => x.remove()); pre2 = null; gapEl = null; $('end').style.display = 'none'; $('next').style.display = 'none';
+  const fr = $('fr'); fr.style.transform = fr.style.transition = ''; fr.style.position = ''; fr.style.opacity = 1; fr.style.visibility = 'visible'; }
+function doorNow(){   /* the hat already down at the door, ready to open */
+  resetPlay(); home(); htimers.forEach(clearTimeout); htimers.length = 0;
+  document.querySelectorAll('#tease span').forEach(w => w.classList.add('on'));
+  HAT.style.transition = 'none'; HAT.classList.add('scroll'); HAT.style.transform = 'translateY(-107.4vh)'; void HAT.offsetWidth; hat(300, knock);
+}
+document.querySelectorAll('#jump .jx').forEach(x => x.addEventListener('click', ev => { ev.stopPropagation(); const k = x.dataset.x;
+  if (k === 'door') return doorNow();
+  if (k === '3e') { resetPlay(); return endScreen(); }
+  resetPlay(); htimers.forEach(clearTimeout); daily = true; $('home').style.display = 'none'; $('play').style.display = 'block';
+  const fr = $('fr');
+  if (k === '12') { cur = 0; fr.name = ''; delete fr.dataset.pre; fr.src = withQ(GAMES[0].file, 'demo=rise'); }   /* game 1 jumps to its last moment and hops into the rise */
+  if (k === '23') { cur = 1; fr.name = 'pre'; fr.src = withQ(GAMES[1].file, 'demo=end');
+    fr.addEventListener('load', () => setTimeout(() => { cur = 1; daily = true; hallway(); }, 900), { once: true }); }
+}));
 document.querySelectorAll('#jump button[data-g]').forEach(x => x.addEventListener('click', () => { daily = true; const fr = $('fr'); fr.style.opacity = 1; fr.style.visibility = 'visible'; $('next').classList.remove('fin'); open(+x.dataset.g); }));
 
 /* ---- stage 1 -> 2: game 2 loads early, hidden just below the screen; when the cat jumps, both games slide up
@@ -397,6 +428,30 @@ function preload2(){
   pre2ok = false; pre2.addEventListener('load', () => { pre2ok = true; }, { once: true });
   setSrc(pre2, 1); play.append(gapEl, pre2);
 }
+/* "בלגן": while the screen goes up, her things burst in from every side, tumble across and fly out, like the cat let them all loose */
+function chaos(old){
+  let srcs = []; try { srcs = [...old.contentDocument.querySelectorAll('.it img')].map(i => i.src); } catch(e) {}
+  srcs.push('assets/hallway/flying-kite.png', 'assets/hallway/flying-kite.png'); if (srcs.length < 3) return;
+  const W = innerWidth, H = innerHeight, box = document.createElement('div');
+  box.style.cssText = 'position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden'; document.body.appendChild(box);
+  const N = 16, D = SP(2300);
+  for (let i = 0; i < N; i++) {
+    const im = document.createElement('img'); im.src = srcs[i % srcs.length]; im.alt = '';
+    const sz = H*(.08 + Math.random()*.08); im.style.cssText = `position:absolute;left:0;top:0;height:${sz}px;will-change:transform`;
+    box.appendChild(im);
+    const side = i % 4, r = Math.random;   /* 0 left, 1 right, 2 bottom, 3 top */
+    const from = [[-sz*1.5, H*r()], [W + sz*.5, H*r()], [W*r(), H + sz], [W*r(), -sz*1.5]][side];
+    const to   = [[W + sz, H*r()*.7], [-sz*1.5, H*r()*.7], [W*r(), -sz*1.8], [W*r(), H + sz]][side];
+    const mid = [W*(.2 + r()*.6), H*(.15 + r()*.5)], spin = (r() < .5 ? -1 : 1)*(360 + r()*540), big = .8 + r()*.5;
+    im.animate([{ transform: `translate(${from[0]}px,${from[1]}px) rotate(0deg) scale(.6)` },
+                { transform: `translate(${mid[0]}px,${mid[1]}px) rotate(${spin/2}deg) scale(${big})`, offset: .5 },
+                { transform: `translate(${to[0]}px,${to[1]}px) rotate(${spin}deg) scale(.8)` }],
+               { duration: D*(.55 + r()*.4), delay: i*D*.035, easing: 'cubic-bezier(.4,.1,.6,.9)', fill: 'both' });
+    if (i % 3 === 0) setTimeout(() => PLAY(i % 2 ? 'pop' : 'bounce'), i*D*.035 + 150);
+  }
+  $('play').animate([{ translate: '0 0' }, { translate: '-6px 4px' }, { translate: '5px -3px' }, { translate: '-3px 2px' }, { translate: '0 0' }], { duration: 380, iterations: 2 });
+  setTimeout(() => box.remove(), D*1.5 + 200);
+}
 window.__rise = () => {
   if (!daily || cur !== 0) return false;
   preload2();
@@ -405,6 +460,7 @@ window.__rise = () => {
     /* her idea at the critique: as the screen goes up, everything he set on the floor falls and is gone */
     let wait = 0; try { wait = old.contentWindow.__dropAll ? old.contentWindow.__dropAll(window.FX ? FX.opt('drop') : '1') : 0; } catch(e) {}
     setTimeout(rise, wait);
+    if (window.FX && FX.opt('drop') === '4') chaos(old);
   };
   const rise = () => {
     const RT = SP(1600), ez = `transform ${RT/1000}s cubic-bezier(.55,0,.35,1)`;

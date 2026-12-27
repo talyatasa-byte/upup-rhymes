@@ -31,6 +31,8 @@ html.flutter .book.hot:not(.held) .pg{animation:rustle .9s ease-in-out infinite}
 html.books-3 .book:not(.done) .peek{opacity:1;transform:translate(8%,0) rotate(8deg) scale(.8)}
 html.books-2 .book.hot:not(.held) .peek,html.books-3 .book.hot:not(.held) .peek{opacity:1;transform:translate(34%,-12%) rotate(14deg) scale(1)}
 .book.held .peek,.book.done .peek{opacity:0!important}
+/* option 4: her drawing of the word printed on the book's cover, laid into the cover's slant, so the cover hints at what is inside */
+.book .cov{position:absolute;left:var(--cx,44.6%);top:var(--cy,46%);width:var(--cw,30%);height:auto;transform:translate(-50%,-50%) matrix(.83,.56,-.81,.59,0,0);mix-blend-mode:multiply;pointer-events:none}
 .book.hot{filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 8px #FFE15A)}
 .spk{position:absolute;width:54px;height:54px;margin:-27px 0 0 -27px;z-index:4;pointer-events:none}
 .spk .w{opacity:0}
