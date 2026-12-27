@@ -12,7 +12,7 @@ html.insite,html.insite body{background:transparent!important}
 html,body{overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
 #fx,#fx2{position:fixed;height:3px;background:#0A0A0B;z-index:0;pointer-events:none}
 html:has(#start:not([style*="none"])) .fx,html:has(#prac:not([style*="none"])) .fx{display:none}
-#st{position:absolute;left:0;top:0;width:1101px;height:826px;transform-origin:0 0;overflow:visible;   /* nothing is ever cut at the sides */background:#fff url(img/room.webp?v=202612271733) 0 0/1101px 826px no-repeat;font-family:'FrankG',serif;color:var(--ink);cursor:none}
+#st{position:absolute;left:0;top:0;width:1101px;height:826px;transform-origin:0 0;overflow:visible;   /* nothing is ever cut at the sides */background:#fff url(img/room.webp?v=202612271741) 0 0/1101px 826px no-repeat;font-family:'FrankG',serif;color:var(--ink);cursor:none}
 #st.free{cursor:default}
 .bsd{position:absolute;top:8px;right:14px;margin:0;font-size:13px;z-index:60}
 .book{position:absolute;z-index:3;pointer-events:none;transform-origin:50% 100%}

@@ -4,9 +4,9 @@ const st = $('st');
 function fit(){ if (!st) return; const K = Math.min(innerWidth/1101, innerHeight/826); st.style.transform = `translate(${(innerWidth-1101*K)/2}px,${(innerHeight-826*K)/2}px) scale(${K})`; }
 addEventListener('resize', fit); fit();
 
-const GAMES = [ { file: 'games/cat/?v=202612271733', name: 'Up Up with the Cat', skill: 'דיבור' },
-                { file: 'games/kites/?v=202612271733', name: 'Kite Rhymes', skill: 'קריאה' },
-                { file: 'games/books/?v=202612271733', name: 'What a Mess!', skill: 'שמיעה' } ];
+const GAMES = [ { file: 'games/cat/?v=202612271741', name: 'Up Up with the Cat', skill: 'דיבור' },
+                { file: 'games/kites/?v=202612271741', name: 'Kite Rhymes', skill: 'קריאה' },
+                { file: 'games/books/?v=202612271741', name: 'What a Mess!', skill: 'שמיעה' } ];
 const today = new Date().toISOString().slice(0, 10);
 let done = [false, false, false];
 try { const s = JSON.parse(localStorage.getItem('rhymes-' + today) || 'null'); if (Array.isArray(s)) done = s; } catch(e) {}
@@ -524,7 +524,10 @@ window.__boxOpen = info => {
   let hook = null;
   if (info.hook) { const hb = info.hookBox; hook = document.createElement('img'); hook.src = info.hook; hook.alt = '';
     hook.style.cssText = `position:absolute;left:${info.x + hb[0]*info.w}px;top:${info.y + hb[1]*info.h}px;width:${(hb[2] - hb[0])*info.w}px;height:${(hb[3] - hb[1])*info.h}px;transform-origin:${info.hookPin[0]*100}% ${info.hookPin[1]*100}%`; }
-  ov.append(frame, door); hook && ov.append(hook); document.body.appendChild(ov);
+  let eye = null;   /* the round eye is part of the box: it stays put while the hook swings off it */
+  if (info.eye) { const eb = info.eyeBox; eye = document.createElement('img'); eye.src = info.eye; eye.alt = '';
+    eye.style.cssText = `position:absolute;left:${info.x + eb[0]*info.w}px;top:${info.y + eb[1]*info.h}px;width:${(eb[2] - eb[0])*info.w}px;height:${(eb[3] - eb[1])*info.h}px`; }
+  ov.append(frame, door); hook && ov.append(hook); eye && ov.append(eye); document.body.appendChild(ov);
   const start = () => {
     if (gp) gp.style.display = 'none';
     nf.style.transition = 'none'; nf.style.transform = 'none'; nf.style.zIndex = 0;
@@ -542,6 +545,9 @@ window.__boxOpen = info => {
     setTimeout(() => { PLAY('whoosh', 700);
       door.animate([{ transform: 'rotateX(0deg)' }, { transform: 'rotateX(-4deg)', offset: .12 }, { transform: 'rotateX(-88deg)', offset: .75 }, { transform: 'rotateX(-78deg)', offset: .88 }, { transform: 'rotateX(-86deg)' }],
         { duration: OPEN, easing: 'cubic-bezier(.45,0,.6,1)', fill: 'forwards' });
+      if (eye) {   /* it belongs to the door: it falls away with it */
+        const eb = info.eyeBox; eye.style.transformOrigin = `${(0.5 - eb[0])*info.w}px ${((info.hingeY || 1) - eb[1])*info.h}px`;
+        eye.animate(door.getAnimations()[0].effect.getKeyframes().map(k => ({ transform: k.transform, offset: k.computedOffset })), { duration: OPEN, easing: 'cubic-bezier(.45,0,.6,1)', fill: 'forwards' }); }
       setTimeout(() => PLAY('land'), OPEN*.72); }, UNHOOK);
     setTimeout(zoom, UNHOOK + OPEN*.8);
   };

@@ -8,7 +8,7 @@ html:not(.dev) #vpick{display:none!important}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#fff;overflow:hidden;user-select:none;-webkit-user-select:none}
 #ext{display:none}
-#st{position:absolute;left:0;top:0;width:1101px;height:826px;transform-origin:0 0;overflow:visible;   /* nothing is ever cut at the sides */background:url(img/room.webp?v=202612271733) 0 0/1101px 826px no-repeat;font-family:'FrankG',serif;color:var(--ink)}
+#st{position:absolute;left:0;top:0;width:1101px;height:826px;transform-origin:0 0;overflow:visible;   /* nothing is ever cut at the sides */background:url(img/room.webp?v=202612271741) 0 0/1101px 826px no-repeat;font-family:'FrankG',serif;color:var(--ink)}
 #rig{position:absolute;inset:0;transform:translateX(-22px)}
 #st img.sp{position:absolute;display:block;pointer-events:none}
 .bsd{position:absolute;top:8px;right:14px;margin:0;font-size:13px;z-index:60}

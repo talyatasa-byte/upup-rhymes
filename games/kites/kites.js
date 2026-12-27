@@ -25,15 +25,15 @@ const ICON = {
 };
 
 /* her own drawings from game 1 */
-ICON.hat=`<image href="img/words/hat.webp?v=202612271733" x="7.1" y="0.0" width="85.8" height="100.0"/>`;
-ICON.cat=`<image href="img/words/cat.webp?v=202612271733" x="11.8" y="0.0" width="76.3" height="100.0"/>`;
-ICON.fish=`<image href="img/words/fish.webp?v=202612271733" x="0.0" y="17.8" width="100.0" height="64.5"/>`;
-ICON.dish=`<image href="img/words/dish.webp?v=202612271733" x="0.0" y="32.3" width="100.0" height="35.5"/>`;
-ICON.ball=`<image href="img/words/ball.webp?v=202612271733" x="0.0" y="0.3" width="100.0" height="99.4"/>`;
-ICON.rake=`<image href="img/words/rake.webp?v=202612271733" x="0.0" y="5.2" width="100.0" height="89.6"/>`;
-ICON.fox=`<image href="img/words/fox.webp?v=202612271733" x="19.7" y="0.0" width="60.5" height="100.0"/>`;
-ICON.hook=`<image href="img/words/hook.webp?v=202612271733" x="17.4" y="0.0" width="65.2" height="100.0"/>`;
-ICON.box=`<image href="img/words/box.webp?v=202612271733" x="5.7" y="0.0" width="88.7" height="100.0"/>`;
+ICON.hat=`<image href="img/words/hat.webp?v=202612271741" x="7.1" y="0.0" width="85.8" height="100.0"/>`;
+ICON.cat=`<image href="img/words/cat.webp?v=202612271741" x="11.8" y="0.0" width="76.3" height="100.0"/>`;
+ICON.fish=`<image href="img/words/fish.webp?v=202612271741" x="0.0" y="17.8" width="100.0" height="64.5"/>`;
+ICON.dish=`<image href="img/words/dish.webp?v=202612271741" x="0.0" y="32.3" width="100.0" height="35.5"/>`;
+ICON.ball=`<image href="img/words/ball.webp?v=202612271741" x="0.0" y="0.3" width="100.0" height="99.4"/>`;
+ICON.rake=`<image href="img/words/rake.webp?v=202612271741" x="0.0" y="5.2" width="100.0" height="89.6"/>`;
+ICON.fox=`<image href="img/words/fox.webp?v=202612271741" x="19.7" y="0.0" width="60.5" height="100.0"/>`;
+ICON.hook=`<image href="img/words/hook.webp?v=202612271741" x="17.4" y="0.0" width="65.2" height="100.0"/>`;
+ICON.box=`<image href="img/words/box.webp?v=202612271741" x="5.7" y="0.0" width="88.7" height="100.0"/>`;
 const SET = [
   { w: 'cat', yes: 'hat', no: 'fish' },
   { w: 'fish', yes: 'dish', no: 'ball' },
