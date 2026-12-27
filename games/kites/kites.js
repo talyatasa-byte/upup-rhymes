@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id);
 const st = $('st');
 let K = 1, ox = 0, oy = 0;
 const PLAY = (n, a) => { try { window.FX && FX.play(n, a); } catch(e) {} }, OPT = (k, d) => window.FX ? FX.opt(k) : d, SPD = ms => window.FX ? FX.sp(ms) : ms;
-const FRAME = OPT('frame', '0'); document.documentElement.classList.add('frame-' + FRAME);
+let FRAME = OPT('frame', '0'); document.documentElement.classList.add('frame-' + FRAME);
 function fit(){ K = Math.min(innerWidth/935, innerHeight/728) * (FRAME === '2' ? .9 : 1); ox = (innerWidth-935*K)/2; oy = (innerHeight-728*K)/2; st.style.transform = `translate(${ox}px,${oy}px) scale(${K})`; }
 addEventListener('resize', fit); fit();
 
@@ -113,7 +113,10 @@ function newRound(){
 /* inside the site, game 2 can load early under game 1 and rise into view with it; it starts when the site says go */
 let HOLD = (function(){ try { const f = window.frameElement; return !!(f && (f.name === 'pre' || f.dataset.pre === '1')); } catch(e) { return false; } })();
 /* between rounds the kites fly away up and new ones fly in (options panel: kites); 0 = they just change in place */
-const KSTYLE = OPT('kites', '0');
+let KSTYLE = OPT('kites', '0');
+try { window.FX && FX.on((k, v) => {   /* the panel changes it at once */
+  if (k === 'kites') KSTYLE = v;
+  if (k === 'frame') { const H = document.documentElement; H.classList.remove('frame-' + FRAME); FRAME = v; H.classList.add('frame-' + v); fit(); } }); } catch(e) {}
 S.L.up = S.R.up = 0;
 function kitesTo(a, b, ms, done){
   const t0 = performance.now(), back = u => { const c = 1.5; return 1 + (c + 1)*Math.pow(u - 1, 3) + c*Math.pow(u - 1, 2); };

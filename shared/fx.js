@@ -6,7 +6,7 @@ try { if (parent !== window && parent.FX) { window.FX = parent.FX; return; } } c
 
 /* ---------- the options ---------- */
 const OPTS = [
-  { k: 'sound', t: 'סאונד', v: [['A', 'קהל מריע'], ['B', 'צעצועים'], ['C', 'עדין'], ['0', 'בלי']] },
+  { k: 'sound', t: 'סאונד', v: [['1', 'כן'], ['0', 'בלי']] },
   { k: 'speed', t: 'קצב מעברים', v: [['1', 'רגיל'], ['2', 'מהיר'], ['3', 'מטורף']] },
   { k: 'drop',  t: 'שלב 1←2: החפצים', v: [['4', 'בלגן: נכנסים מכל הצדדים'], ['1', 'נופלים'], ['2', 'קופצים ונופלים'], ['3', 'נעלמים בפוף'], ['0', 'נשארים']] },
   { k: 'hall', t: 'מסדרון (שלב 2←3)', v: [['2', 'רעידות + מילים קומיות'], ['1', 'רגיל']] },
@@ -14,11 +14,14 @@ const OPTS = [
   { k: 'cards', t: 'כרטיסי מילים (שלב 1)', v: [['4', 'בריבועים: כרטיס'], ['5', 'בריבועים: מילה חופשית'], ['2', 'גדול למטה'], ['3', 'ענק למטה'], ['1', 'רגיל']] },
   { k: 'frame', t: 'עפיפון חתוך (שלב 2)', v: [['1', 'בלי חיתוך'], ['2', 'בלי חיתוך + קטן יותר'], ['0', 'כמו קודם']] },
   { k: 'books', t: 'ספרים (שלב 3)', v: [['4', 'ציור על הכריכה'], ['2', 'ציור מציץ במגע'], ['3', 'ציור מציץ תמיד'], ['1', 'כמו קודם']] } ];
-const DEF = { sound: 'A', speed: '2', drop: '4', hall: '2', kites: '1', cards: '4', frame: '1', books: '4' };
-const KEY = 'fxOpt2';
+const DEF = { s_win: '1', s_stage: '1', s_oops: '1', s_knock: '1', s_whoosh: '1', s_bounce: '1', s_land: '1', s_boing: '1', s_pop: '1', s_fly: '1', s_fall: '1', s_flip: '1', sound: '1', speed: '2', drop: '4', hall: '2', kites: '1', cards: '4', frame: '1', books: '4' };
+const KEY = 'fxOpt3';
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e) { return {}; } };
 function opt(k){ try { const q = new URLSearchParams(location.search).get(k); if (q) return q; } catch(e) {} const o = read(); return o[k] !== undefined ? o[k] : DEF[k]; }
-function setOpt(k, v){ const o = read(); o[k] = v; try { localStorage.setItem(KEY, JSON.stringify(o)); } catch(e) {} }
+const LIS = [];   /* pages that want to hear about a change at once (each game registers itself) */
+function on(fn){ LIS.push(fn); }
+function setOpt(k, v){ const o = read(); o[k] = v; try { localStorage.setItem(KEY, JSON.stringify(o)); } catch(e) {}
+  for (let i = LIS.length - 1; i >= 0; i--) { try { LIS[i](k, v); } catch(e) { LIS.splice(i, 1); } } }   /* a closed game's listener throws and is dropped */
 const SPEED = { '1': 1, '2': .65, '3': .45 };
 const sp = ms => ms * (SPEED[opt('speed')] || 1);   /* a duration scaled by the chosen pace */
 
@@ -74,34 +77,75 @@ const bell = (f, t, vol, len) => { tone(f, t, len || .9, { type: 'sine', vol });
 const kazoo = (f, t, len, vol) => { tone(f, t, len, { type: 'sawtooth', vol: vol || .07, vib: .02, vibF: 6, lp: 1600, a: .02, hold: len*.7 }); tone(f*1.005, t, len, { type: 'square', vol: (vol || .07)*.4, lp: 1200, a: .02, hold: len*.7 }); };
 const midi = m => 440*Math.pow(2, (m - 69)/12);
 
+/* every sound in three versions; the panel picks one per sound (v = '1' | '2' | '3') */
+const SNDS = [
+  ['win', 'חרוז נכון', ['קהל מריע', 'צעצועים', 'פעמונים ומחיאות']],
+  ['stage', 'סוף שלב', ['קהל ענק + חצוצרה', 'חצוצרה + מחיאות', 'פעמונים + קהל']],
+  ['oops', 'טעות', ['טרומבון וואה-וואה', 'בופ-בופ יורד', 'צפצוף מצחיק']],
+  ['knock', 'דפיקות בדלת', ['עמום + עץ', 'עץ בהיר', 'עמוק וחזק']],
+  ['whoosh', 'ווש (מעברים)', ['רוח', 'שריקה דקה', 'ווש עמוק']],
+  ['bounce', 'כדור קופץ', ['כדור גומי', 'קפיץ קצר', 'פונג גבוה']],
+  ['land', 'נחיתה', ['חבטה', 'פלופ', 'טק של עץ']],
+  ['boing', 'בוינג', ['קפיץ', 'נבל פה', 'משרוקית עולה']],
+  ['pop', 'פופ', ['בועה', 'פקק', 'פריטה']],
+  ['fly', 'עפיפון עף', ['שריקה מרפרפת', 'משב רוח', 'פעמונים עולים']],
+  ['fall', 'נפילה', ['שריקה יורדת', 'מגלשה + בונק', 'פיו יורד']],
+  ['flip', 'דפים', ['רשרוש', 'פלאפ-פלאפ', 'סוויש של דף']] ];
+const V = n => opt('s_' + n);
 const SND = {
-  win(){ const s = opt('sound'), t = C.currentTime + .02;
-    if (s === 'A') crowd(t, .55, false);
-    if (s === 'B') { tone(600, t, .35, { to: 1800, vib: .03, vibF: 12, vol: .12 }); [84, 88, 91, 96].forEach((m, i) => bell(midi(m), t + .28 + i*.07, .1, .6)); }
-    if (s === 'C') { bell(midi(88), t, .14); bell(midi(95), t + .12, .12); for (let i = 0; i < 7; i++) clap(t + .1 + i*.09 + R(0, .03)); } },
-  stage(){ const s = opt('sound'), t = C.currentTime + .02;
-    if (s === 'A') { crowd(t, 1.7, true); [67, 72, 76, 79].forEach((m, i) => kazoo(midi(m), t + i*.13, i === 3 ? .7 : .14, .05)); }
-    if (s === 'B') { [67, 72, 76, 79].forEach((m, i) => kazoo(midi(m), t + i*.15, i === 3 ? .8 : .16)); for (let i = 0; i < 30; i++) clap(t + .5 + R(0, 1.4)); [84, 88, 91, 96, 100].forEach((m, i) => bell(midi(m), t + .7 + i*.06, .08, .7)); }
-    if (s === 'C') { [72, 76, 79, 84].forEach((m, i) => bell(midi(m), t + i*.12, .13, 1.2)); crowd(t + .3, .9, false); } },
-  oops(){ const t = C.currentTime + .02;   /* a sad little trombone, "wah-wah" */
-    tone(311, t, .26, { type: 'sawtooth', to: 294, lp: 900, vol: .13, a: .02, hold: .15 });
-    tone(262, t + .3, .55, { type: 'sawtooth', to: 233, glide: .5, lp: 800, vol: .13, a: .02, hold: .35, vib: .025, vibF: 7 }); },
-  whoosh(len){ const t = C.currentTime + .01, L = (len || 600)/1000;
-    noise(t, L, { f: 300, to: 3200, q: 1.4, vol: .35, a: L*.55 }); noise(t, L, { type: 'lowpass', f: 500, to: 1400, q: .7, vol: .2, a: L*.5 }); },
-  land(){ const t = C.currentTime + .01; tone(140, t, .18, { to: 48, vol: .4 }); noise(t, .09, { type: 'lowpass', f: 380, q: .8, vol: .3 }); },
-  bounce(){ const t = C.currentTime + .005;   /* a rubber ball: a round 'bop' that drops in pitch, with a hollow ring */
-    tone(330, t, .16, { to: 150, glide: .09, vol: .32 }); tone(880, t, .09, { to: 620, vol: .06 }); noise(t, .04, { type: 'lowpass', f: 600, q: .7, vol: .14 }); },
-  boing(){ const t = C.currentTime + .01; tone(160, t, .5, { to: 420, glide: .12, vib: .12, vibF: 14, vol: .16 }); },
-  pop(){ const t = C.currentTime + .01; tone(380, t, .09, { to: 950, vol: .18 }); },
-  fly(){ const t = C.currentTime + .01;   /* a kite catching the wind: a soft rising whistle that flutters */
-    const g = gainEnv(t, .15, .12, .35, .4); const l = C.createOscillator(), lg = C.createGain(); l.frequency.value = 16; lg.gain.value = .06; l.connect(lg).connect(g.gain); l.start(t); l.stop(t + 1.2);
-    tone(520, t, .9, { to: 1400, glide: .7, vol: .6, dest: g, a: .1 }); noise(t, .9, { f: 900, to: 2400, q: 2, vol: .5, a: .3, dest: g }); },
-  fall(){ const t = C.currentTime + .01; tone(1500, t, .55, { to: 280, vol: .07, vib: .02, vibF: 10 }); },
-  flip(){ const t = C.currentTime + .01; for (let i = 0; i < 5; i++) noise(t + i*.035 + R(0, .01), .03, { type: 'highpass', f: R(1800, 3500), q: .7, vol: R(.06, .12) }); }
+  win(){ const s = V('win'), t = C.currentTime + .02;
+    if (s === '1') crowd(t, .55, false);
+    if (s === '2') { tone(600, t, .35, { to: 1800, vib: .03, vibF: 12, vol: .12 }); [84, 88, 91, 96].forEach((m, i) => bell(midi(m), t + .28 + i*.07, .1, .6)); }
+    if (s === '3') { bell(midi(88), t, .14); bell(midi(95), t + .12, .12); for (let i = 0; i < 7; i++) clap(t + .1 + i*.09 + R(0, .03)); } },
+  stage(){ const s = V('stage'), t = C.currentTime + .02;
+    if (s === '1') { crowd(t, 1.7, true); [67, 72, 76, 79].forEach((m, i) => kazoo(midi(m), t + i*.13, i === 3 ? .7 : .14, .05)); }
+    if (s === '2') { [67, 72, 76, 79].forEach((m, i) => kazoo(midi(m), t + i*.15, i === 3 ? .8 : .16)); for (let i = 0; i < 30; i++) clap(t + .5 + R(0, 1.4)); [84, 88, 91, 96, 100].forEach((m, i) => bell(midi(m), t + .7 + i*.06, .08, .7)); }
+    if (s === '3') { [72, 76, 79, 84].forEach((m, i) => bell(midi(m), t + i*.12, .13, 1.2)); crowd(t + .3, .9, false); } },
+  oops(){ const s = V('oops'), t = C.currentTime + .02;
+    if (s === '1') { tone(311, t, .26, { type: 'sawtooth', to: 294, lp: 900, vol: .13, a: .02, hold: .15 }); tone(262, t + .3, .55, { type: 'sawtooth', to: 233, glide: .5, lp: 800, vol: .13, a: .02, hold: .35, vib: .025, vibF: 7 }); }
+    if (s === '2') { tone(520, t, .12, { to: 440, vol: .2 }); tone(330, t + .16, .22, { to: 220, vol: .2 }); }
+    if (s === '3') { tone(180, t, .32, { type: 'square', lp: 700, vol: .1, vib: .05, vibF: 18, hold: .2 }); tone(184, t, .32, { type: 'sawtooth', lp: 600, vol: .07, hold: .2 }); } },
+  knock(taps){ const s = V('knock'), t0 = C.currentTime + .005;
+    for (let i = 0; i < (taps || 1); i++) { const t = t0 + i*.22;
+      if (s === '1') { tone(144, t, .12, { to: 90, glide: .03, vol: .8 }); noise(t, .08, { type: 'lowpass', f: 380, q: 1.2, vol: .8 }); tone(240, t, .09, { type: 'triangle', to: 170, glide: .05, vol: .5 }); noise(t, .07, { f: 850, q: 2.5, vol: .8 }); }
+      if (s === '2') { tone(520, t, .07, { type: 'triangle', to: 380, vol: .55 }); noise(t, .05, { f: 1600, q: 3, vol: .9 }); tone(260, t, .1, { to: 200, vol: .35 }); }
+      if (s === '3') { tone(110, t, .22, { to: 55, vol: 1 }); noise(t, .12, { type: 'lowpass', f: 300, q: 1, vol: 1 }); tone(200, t, .12, { type: 'triangle', to: 140, vol: .55 }); } } },
+  whoosh(len){ const s = V('whoosh'), t = C.currentTime + .01, L = (len || 600)/1000;
+    if (s === '1') { noise(t, L, { f: 300, to: 3200, q: 1.4, vol: .35, a: L*.55 }); noise(t, L, { type: 'lowpass', f: 500, to: 1400, q: .7, vol: .2, a: L*.5 }); }
+    if (s === '2') { noise(t, L*.8, { f: 2000, to: 7000, q: 4, vol: .3, a: L*.6 }); tone(900, t, L*.8, { to: 2400, vol: .03, a: L*.5 }); }
+    if (s === '3') { noise(t, L, { type: 'lowpass', f: 200, to: 900, q: 2, vol: .55, a: L*.5 }); noise(t, L, { f: 600, to: 1500, q: 1, vol: .15, a: L*.6 }); } },
+  bounce(){ const s = V('bounce'), t = C.currentTime + .005;
+    if (s === '1') { tone(330, t, .16, { to: 150, glide: .09, vol: .32 }); tone(880, t, .09, { to: 620, vol: .06 }); noise(t, .04, { type: 'lowpass', f: 600, q: .7, vol: .14 }); }
+    if (s === '2') { tone(200, t, .28, { to: 360, glide: .06, vib: .1, vibF: 22, vol: .2 }); noise(t, .03, { type: 'lowpass', f: 500, vol: .12 }); }
+    if (s === '3') { tone(660, t, .2, { to: 520, vol: .22 }); tone(1320, t, .1, { vol: .05 }); } },
+  land(){ const s = V('land'), t = C.currentTime + .01;
+    if (s === '1') { tone(140, t, .18, { to: 48, vol: .4 }); noise(t, .09, { type: 'lowpass', f: 380, q: .8, vol: .3 }); }
+    if (s === '2') { tone(240, t, .14, { to: 700, glide: .08, vol: .2 }); noise(t, .06, { type: 'lowpass', f: 900, vol: .15 }); }
+    if (s === '3') { tone(900, t, .06, { type: 'triangle', to: 700, vol: .35 }); noise(t, .04, { f: 2000, q: 3, vol: .5 }); } },
+  boing(){ const s = V('boing'), t = C.currentTime + .01;
+    if (s === '1') tone(160, t, .5, { to: 420, glide: .12, vib: .12, vibF: 14, vol: .16 });
+    if (s === '2') { tone(110, t, .6, { type: 'sawtooth', lp: 1500, vib: .08, vibF: 9, vol: .1 }); tone(220, t, .5, { type: 'square', lp: 900, to: 260, vol: .05 }); }
+    if (s === '3') tone(500, t, .45, { to: 2000, glide: .4, vib: .03, vibF: 8, vol: .12 }); },
+  pop(){ const s = V('pop'), t = C.currentTime + .01;
+    if (s === '1') tone(380, t, .09, { to: 950, vol: .18 });
+    if (s === '2') { noise(t, .05, { f: 700, q: 1.5, vol: .5 }); tone(240, t, .07, { to: 120, vol: .25 }); }
+    if (s === '3') { tone(784, t, .3, { type: 'triangle', vol: .18 }); tone(1568, t, .12, { vol: .05 }); } },
+  fly(){ const s = V('fly'), t = C.currentTime + .01;
+    if (s === '1') { const g = gainEnv(t, .15, .12, .35, .4); const l = C.createOscillator(), lg = C.createGain(); l.frequency.value = 16; lg.gain.value = .06; l.connect(lg).connect(g.gain); l.start(t); l.stop(t + 1.2);
+      tone(520, t, .9, { to: 1400, glide: .7, vol: .6, dest: g, a: .1 }); noise(t, .9, { f: 900, to: 2400, q: 2, vol: .5, a: .3, dest: g }); }
+    if (s === '2') noise(t, 1.1, { f: 500, to: 1800, q: .8, vol: .3, a: .45 });
+    if (s === '3') [79, 83, 86, 91, 95].forEach((m, i) => bell(midi(m), t + i*.08, .07, .6)); },
+  fall(){ const s = V('fall'), t = C.currentTime + .01;
+    if (s === '1') tone(1500, t, .55, { to: 280, vol: .07, vib: .02, vibF: 10 });
+    if (s === '2') { tone(900, t, .4, { to: 200, vol: .08 }); tone(120, t + .42, .15, { to: 60, vol: .3 }); noise(t + .42, .06, { type: 'lowpass', f: 400, vol: .2 }); }
+    if (s === '3') tone(1800, t, .25, { type: 'square', to: 300, lp: 2500, vol: .05 }); },
+  flip(){ const s = V('flip'), t = C.currentTime + .01;
+    if (s === '1') for (let i = 0; i < 5; i++) noise(t + i*.035 + R(0, .01), .03, { type: 'highpass', f: R(1800, 3500), q: .7, vol: R(.06, .12) });
+    if (s === '2') for (let i = 0; i < 3; i++) noise(t + i*.09, .06, { f: 900, q: 1, vol: .2 });
+    if (s === '3') noise(t, .25, { type: 'highpass', f: 1500, to: 5000, q: .8, vol: .12, a: .1 }); }
 };
 function play(name, arg){ if (opt('sound') === '0') return; if (!ctx() || !SND[name]) return; try { SND[name](arg); } catch(e) {} }
-
-window.FX = { opt, setOpt, sp, play, OPTS, DEF };
+window.FX = { opt, setOpt, sp, play, on, OPTS, DEF, SNDS };
 
 /* ---------- the options panel (editing mode only, on the site's top page) ---------- */
 if (window !== top) return;
@@ -117,18 +161,20 @@ function panel(){
 #fxopts .row button{font:inherit;font-size:13px;border:1.5px solid #0A0A0B;border-radius:999px;background:#fff;padding:1px 9px;margin:0 0 3px 3px;cursor:pointer}
 #fxopts .row button.cur{background:#FFE15A;font-weight:700}
 #fxopts .try button{font:inherit;font-size:12px;border:0;background:#eee;border-radius:6px;padding:2px 7px;margin:0 0 3px 3px;cursor:pointer}
+#fxopts h4{margin:10px 0 4px;font-size:15px;border-top:2px solid #0A0A0B;padding-top:8px}
+#fxopts .snd b{display:inline;margin-left:6px}
 #fxopts .note{font-size:12px;opacity:.7;max-width:270px}</style>
 <div class="box">${OPTS.map(o => `<div class="row" data-k="${o.k}"><b>${o.t}</b>${o.v.map(([v, l]) => `<button data-v="${v}">${l}</button>`).join('')}</div>`).join('')}
-<div class="try"><b style="font-weight:700">להקשיב:</b><br>${[['win', 'חרוז נכון'], ['stage', 'סוף שלב'], ['oops', 'טעות'], ['whoosh', 'ווש'], ['land', 'נחיתה'], ['bounce', 'כדור קופץ'], ['boing', 'בוינג'], ['fly', 'עפיפון'], ['fall', 'נפילה'], ['pop', 'פופ'], ['flip', 'דפים']].map(([n, l]) => `<button data-p="${n}">${l}</button>`).join('')}</div>
-<p class="note">הבחירה נשמרת בדפדפן הזה. שינוי בשלב שכבר פתוח יחול מהפעם הבאה שהוא נטען.</p></div>`;
+<h4>צלילים: לחיצה בוחרת ומשמיעה</h4>${SNDS.map(([n, t, vs]) => `<div class="row snd" data-k="s_${n}" data-p="${n}"><b>${t}</b>${vs.map((l, i) => `<button data-v="${i + 1}">${i + 1}. ${l}</button>`).join('')}</div>`).join('')}
+<p class="note">הבחירה נשמרת בדפדפן הזה ומשתנה מיד, גם בשלב שפתוח עכשיו.</p></div>`;
   P.insertAdjacentHTML('afterbegin', '<button class="tg">⚙ אופציות</button>');
   document.body.appendChild(P);
   const mark = () => P.querySelectorAll('.row').forEach(r => r.querySelectorAll('button').forEach(b => b.classList.toggle('cur', b.dataset.v === opt(r.dataset.k))));
   mark();
   P.addEventListener('click', ev => { ev.stopPropagation(); const b = ev.target.closest('button'); if (!b) return;
     if (b.classList.contains('tg')) { P.classList.toggle('open'); return; }
-    if (b.dataset.p) { play(b.dataset.p, 700); return; }
-    const r = b.closest('.row'); if (r) { setOpt(r.dataset.k, b.dataset.v); mark(); if (r.dataset.k === 'sound' && b.dataset.v !== '0') play('win'); } });
+    const r = b.closest('.row'); if (!r) return; setOpt(r.dataset.k, b.dataset.v); mark();
+    if (r.dataset.p) play(r.dataset.p, r.dataset.p === 'knock' ? 2 : 700); else if (r.dataset.k === 'sound' && b.dataset.v !== '0') play('win'); });
   ['pointerdown', 'pointerup', 'keydown'].forEach(e => P.addEventListener(e, ev => ev.stopPropagation()));
 }
 if (document.readyState === 'loading') addEventListener('DOMContentLoaded', panel); else panel();

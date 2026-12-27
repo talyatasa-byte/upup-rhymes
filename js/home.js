@@ -4,9 +4,9 @@ const st = $('st');
 function fit(){ if (!st) return; const K = Math.min(innerWidth/1101, innerHeight/826); st.style.transform = `translate(${(innerWidth-1101*K)/2}px,${(innerHeight-826*K)/2}px) scale(${K})`; }
 addEventListener('resize', fit); fit();
 
-const GAMES = [ { file: 'games/cat/?v=202612271154', name: 'Up Up with the Cat', skill: 'דיבור' },
-                { file: 'games/kites/?v=202612271154', name: 'Kite Rhymes', skill: 'קריאה' },
-                { file: 'games/books/?v=202612271154', name: 'What a Mess!', skill: 'שמיעה' } ];
+const GAMES = [ { file: 'games/cat/?v=202612271206', name: 'Up Up with the Cat', skill: 'דיבור' },
+                { file: 'games/kites/?v=202612271206', name: 'Kite Rhymes', skill: 'קריאה' },
+                { file: 'games/books/?v=202612271206', name: 'What a Mess!', skill: 'שמיעה' } ];
 const today = new Date().toISOString().slice(0, 10);
 let done = [false, false, false];
 try { const s = JSON.parse(localStorage.getItem('rhymes-' + today) || 'null'); if (Array.isArray(s)) done = s; } catch(e) {}
@@ -174,6 +174,7 @@ let KCTX = null;
 function kctx(){ if (!KCTX) { try { KCTX = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {} } if (KCTX && KCTX.state === 'suspended') KCTX.resume(); return KCTX; }
 ['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, () => kctx(), { passive: true }));   // browsers only play sound after a first tap
 function knockSound(taps){
+  if (window.FX) { FX.play('knock', taps || KNOCK.taps); return; }   /* the version picked in the panel */
   const k = KNOCK, c = kctx(); if (!c) return;
   for (let i = 0; i < (taps || k.taps); i++) {
     const t = c.currentTime + .005 + i*k.gap, accent = i === k.taps - 1 ? 1 : .8;

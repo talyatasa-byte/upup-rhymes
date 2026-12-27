@@ -21,7 +21,7 @@ document.documentElement.classList.toggle('flutter', FLUTTER);
 const BOOKS = [{"bsrc": "img/book0-cover.webp", "psrc": "img/book0-pages.webp", "px": 76.9, "py": 48.3, "x": 130, "y": 680, "w": 188, "h": 128}, {"bsrc": "img/book1-cover.webp", "psrc": "img/book1-pages.webp", "px": 74.0, "py": 42.6, "x": 900, "y": 560, "w": 170, "h": 108}, {"bsrc": "img/book2-cover.webp", "psrc": "img/book2-pages.webp", "px": 77.8, "py": 50.0, "x": 448, "y": 600, "w": 204, "h": 145}, {"bsrc": "img/book3-cover.webp", "psrc": "img/book3-pages.webp", "px": 76.6, "py": 49.0, "x": 30, "y": 545, "w": 148, "h": 101}, {"bsrc": "img/book4-cover.webp", "psrc": "img/book4-pages.webp", "px": 74.7, "py": 44.1, "x": 760, "y": 680, "w": 201, "h": 129}];
 const PEEK = {"cat": "img/words/cat.png", "fish": "img/words/fish.png", "cake": "img/words/cake.png", "box": "img/words/box.png", "book": "img/words/book.png"};   /* her own drawings of the book words, from game 1 */
 const PLAY = (n, a) => { try { window.FX && FX.play(n, a); } catch(e) {} }, OPT = (k, d) => window.FX ? FX.opt(k) : d;
-const BSTYLE = OPT('books', '1'); document.documentElement.classList.add('books-' + BSTYLE);
+let BSTYLE = OPT('books', '1'); document.documentElement.classList.add('books-' + BSTYLE);
 const TILT = [-5, 4, -2, 6, -4], SCL = [1, .92, 1.07, .96, 1.03];
 document.querySelectorAll('.dgo').forEach(i => i.src = 'img/glove-open.png'); document.querySelectorAll('.dgg').forEach(i => i.src = 'img/glove-grab.png');
 const GO = [117, 158, 57, 154], GG = [120, 87, 17, 85];
@@ -45,6 +45,13 @@ function setup(){
   books = PAIRS.map((p, i) => { const s = slots[i]; const el = document.createElement('div'); el.className = 'book home'; el.style.width = s.w+'px'; el.style.height = s.h+'px'; el.innerHTML = ((BSTYLE === '2' || BSTYLE === '3') && PEEK[p[0]] ? `<img class="peek" src="${PEEK[p[0]]}" alt="">` : '') + (s.psrc ?  `<img src="${s.bsrc}" alt="">${BSTYLE === '4' && PEEK[p[0]] ? `<img class="cov" src="${PEEK[p[0]]}" alt="">` : ''}<img class="pg" src="${s.psrc}" alt="" style="transform-origin:${s.px}% ${s.py}%">` : `<img src="${s.src}" alt="">`); $('layer').appendChild(el); const b = { w: p[0], bw: s.w, bh: s.h, hx: s.x, hy: s.y, x: s.x, y: s.y, el, held: null, done: false, tilt: BSTYLE !== '1' ? TILT[i] : 0, scl: BSTYLE !== '1' ? SCL[i] : 1 }; place(b); return b; });
   matched = 0; miss = 0; score(); live = true;
 }
+/* the panel changes the books' look at once: tilt, the peeking drawing or the drawing on the cover */
+function restyleBooks(v){ const H = document.documentElement; H.classList.remove('books-' + BSTYLE); BSTYLE = v; H.classList.add('books-' + v);
+  books.forEach((b, i) => { b.el.querySelectorAll('.peek,.cov').forEach(x => x.remove()); const src = PEEK[b.w]; b.tilt = v !== '1' ? TILT[i] : 0; b.scl = v !== '1' ? SCL[i] : 1;
+    if (src && (v === '2' || v === '3')) b.el.insertAdjacentHTML('afterbegin', `<img class="peek" src="${src}" alt="">`);
+    if (src && v === '4') { const pg = b.el.querySelector('.pg'); pg && pg.insertAdjacentHTML('beforebegin', `<img class="cov" src="${src}" alt="">`); }
+    if (!b.held && !b.done) place(b); }); }
+try { window.FX && FX.on((k, v) => { if (k === 'books') restyleBooks(v); }); } catch(e) {}
 function place(b, rot = b.tilt || 0, sc = b.scl || 1){ b.el.style.left = b.x+'px'; b.el.style.top = b.y+'px'; b.el.style.transform = `rotate(${rot}deg) scale(${sc})`; }
 const rhymes = (bw, sw) => PAIRS.some(p => p[0] === bw && p[1] === sw);
 
