@@ -7,7 +7,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--sky);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 /* after the critique: the kites may reach past the stage's edges instead of being cut (options panel: frame) */
-html.frame-1 #st,html.frame-2 #st{overflow:visible!important}
+#st{overflow:visible!important}   /* never cut at the sides */
 #st{position:absolute;left:0;top:0;width:935px;height:728px;transform-origin:0 0;overflow:hidden;background:var(--sky);font-family:'FrankG',serif;color:#fff}
 #st img{position:absolute;display:block;pointer-events:none}
 .bsd{position:absolute;top:8px;right:14px;margin:0;font-size:13px;z-index:50}

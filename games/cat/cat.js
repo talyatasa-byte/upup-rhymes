@@ -73,13 +73,13 @@ function hop(){ hopT = performance.now(); if (hopT - lastBop > 140) { lastBop = 
 const PLAY = (n, a) => { try { window.FX && FX.play(n, a); } catch(e) {} }, OPT = (k, d) => window.FX ? FX.opt(k) : d;
 let CARDS = OPT('cards', '1');
 /* her boxes: where each word sits (centre, in % of the screen) and how big; DEV ✎ מילים lets her drag and resize them */
-const CLAY0 = { c0: { x: 17.7, y: 45.6, s: 1 }, c1: { x: 80.5, y: 49.9, s: 1 } };
-const CLAYKEY = 'cardLayout1';
+const CLAY0 = { c0: { x: 31, y: 50, s: 1 }, c1: { x: 69, y: 50, s: 1 } };   /* closer to the cat, after her note */
+const CLAYKEY = 'cardLayout2';
 function clay(){ try { return JSON.parse(localStorage.getItem(CLAYKEY) || 'null') || CLAY0; } catch(e) { return CLAY0; } }
 function applyClay(L){ for (const c of ['c0', 'c1']) { const v = L[c] || CLAY0[c], el = $(c); el.style.setProperty('--x', v.x + 'vw'); el.style.setProperty('--y', v.y + 'vh'); el.style.setProperty('--s', v.s); } }
 const cardsHome = $('cards').parentNode, cardsNext = $('cards').nextSibling;
 function setCards(v){ CARDS = v; const H = document.documentElement; [...H.classList].filter(c => /^cards-/.test(c)).forEach(c => H.classList.remove(c)); H.classList.add('cards-' + v);
-  if (v === '4' || v === '5') { document.body.appendChild($('cards')); applyClay(clay()); } else if ($('cards').parentNode !== cardsHome) cardsHome.insertBefore($('cards'), cardsNext); }
+  if (v === '4' || v === '5' || v === '6') { document.body.appendChild($('cards')); applyClay(clay()); } else if ($('cards').parentNode !== cardsHome) cardsHome.insertBefore($('cards'), cardsNext); }
 setCards(CARDS);
 try { window.FX && FX.on((k, v) => { if (k === 'cards') setCards(v); }); } catch(e) {}   /* the panel changes it at once */
 {

@@ -18,9 +18,9 @@ document.documentElement.classList.toggle('flutter', FLUTTER);
   b.addEventListener('click', ev => { ev.stopPropagation(); FLUTTER = !FLUTTER; try { localStorage.setItem('pagesFlutter', FLUTTER ? '1' : '0'); } catch(e) {}
     document.documentElement.classList.toggle('flutter', FLUTTER); paint(); });
   addEventListener('DOMContentLoaded', () => document.body.appendChild(b)); if (document.body) document.body.appendChild(b); })();
-const BOOKS = [{"bsrc": "img/book0-cover.webp", "psrc": "img/book0-pages.webp", "px": 76.9, "py": 48.3, "x": 130, "y": 680, "w": 188, "h": 128}, {"bsrc": "img/book1-cover.webp", "psrc": "img/book1-pages.webp", "px": 74.0, "py": 42.6, "x": 900, "y": 560, "w": 170, "h": 108}, {"bsrc": "img/book2-cover.webp", "psrc": "img/book2-pages.webp", "px": 77.8, "py": 50.0, "x": 448, "y": 600, "w": 204, "h": 145}, {"bsrc": "img/book3-cover.webp", "psrc": "img/book3-pages.webp", "px": 76.6, "py": 49.0, "x": 30, "y": 545, "w": 148, "h": 101}, {"bsrc": "img/book4-cover.webp", "psrc": "img/book4-pages.webp", "px": 74.7, "py": 44.1, "x": 760, "y": 680, "w": 201, "h": 129}];
+const BOOKS = [{"bsrc": "img/book0-cover.webp", "psrc": "img/book0-pages.webp", "px": 76.9, "py": 48.3, "x": 250, "y": 690, "w": 188, "h": 128}, {"bsrc": "img/book1-cover.webp", "psrc": "img/book1-pages.webp", "px": 74.0, "py": 42.6, "x": 900, "y": 560, "w": 170, "h": 108}, {"bsrc": "img/book2-cover.webp", "psrc": "img/book2-pages.webp", "px": 77.8, "py": 50.0, "x": 500, "y": 600, "w": 204, "h": 145}, {"bsrc": "img/book3-cover.webp", "psrc": "img/book3-pages.webp", "px": 76.6, "py": 49.0, "x": 175, "y": 545, "w": 148, "h": 101}, {"bsrc": "img/book4-cover.webp", "psrc": "img/book4-pages.webp", "px": 74.7, "py": 44.1, "x": 770, "y": 680, "w": 201, "h": 129}];
 const PEEK = {"cat": "img/words/cat.png", "fish": "img/words/fish.png", "cake": "img/words/cake.png", "box": "img/words/box.png", "book": "img/words/book.png"};   /* her own drawings of the book words, from game 1 */
-const PLAY = (n, a) => { try { window.FX && FX.play(n, a); } catch(e) {} }, OPT = (k, d) => window.FX ? FX.opt(k) : d;
+const PLAY = (n, a) => { try { window.FX && FX.opt('snd3') !== '0' && FX.play(n, a); } catch(e) {} }, OPT = (k, d) => window.FX ? FX.opt(k) : d;
 let BSTYLE = OPT('books', '1'); document.documentElement.classList.add('books-' + BSTYLE);
 const TILT = [-5, 4, -2, 6, -4], SCL = [1, .92, 1.07, .96, 1.03];
 document.querySelectorAll('.dgo').forEach(i => i.src = 'img/glove-open.png'); document.querySelectorAll('.dgg').forEach(i => i.src = 'img/glove-grab.png');
@@ -221,7 +221,7 @@ async function startCam(){
   coach(0);
   const VW = v.videoWidth || 1280, VH = v.videoHeight || 720;
   const H = HANDS[0];
-  let lost = 0, lastT = -1, sm = null, closed = false;
+  let lost = 0, lastT = -1, sm = null, closed = false, openFor = 0;
   (function loop(){
     if (v.currentTime !== lastT) {
       lastT = v.currentTime;
@@ -238,13 +238,13 @@ async function startCam(){
         if (d < best) { best = d; h = lmk; }
       }
       if (pracOn && !h) pracFrame(v, null, false);
-      if (!h) { if (++lost > 8) { if (H.held) release(H); H.on = false; sm = null; } }
+      if (!h) { if (++lost > (H.held ? 18 : 8)) {   /* holding a book: a short loss of the hand does not drop it */ if (H.held) release(H); H.on = false; sm = null; } }
       else {
         lost = 0;
         const P = h.map(p => [(1 - p.x), p.y]);
         sm = sm ? sm.map((q, i) => [q[0]*.5 + P[i][0]*.5, q[1]*.5 + P[i][1]*.5]) : P;
         const c = [0,5,9,13,17].reduce((a, i) => [a[0] + sm[i][0]/5, a[1] + sm[i][1]/5], [0, 0]);
-        const tx = Math.max(0, Math.min(1101, (c[0] - .12) / .76 * 1101)), ty = Math.max(0, Math.min(826, (c[1] - .1) / .7 * 826));
+        const tx = Math.max(0, Math.min(1101, (c[0] - .2) / .6 * 1101)),   /* the far sides are reached without the hand leaving the camera */ ty = Math.max(0, Math.min(826, (c[1] - .1) / .7 * 826));
         if (!H.on) { H.x = tx; H.y = ty; } H.on = true;
         H.x += (tx - H.x) * .5; H.y += (ty - H.y) * .5;
         const w = sm[0], palm = Math.hypot((w[0]-sm[9][0])*VW, (w[1]-sm[9][1])*VH) || 1;
@@ -252,6 +252,8 @@ async function startCam(){
         const now = closed ? tips < 1.6 : tips < 1.3;
         if (pracOn) { pracFrame(v, c, now); closed = now; H.pinch = now; H.on = false; return requestAnimationFrame(loop); }
         if (now && !closed && live) { H.hov = targetAt(H); grab(H); }
+        openFor = now ? 0 : openFor + 1;
+        if (!now && closed && openFor < 3) { H.pinch = true; return requestAnimationFrame(loop); }   /* the hand must stay open a moment before the book drops */
         if (!now && closed) release(H);
         closed = now; H.pinch = now;
         if (cstep === 0) coach(1);

@@ -11,11 +11,12 @@ const OPTS = [
   { k: 'drop',  t: 'שלב 1←2: החפצים', v: [['4', 'בלגן: נכנסים מכל הצדדים'], ['1', 'נופלים'], ['2', 'קופצים ונופלים'], ['3', 'נעלמים בפוף'], ['0', 'נשארים']] },
   { k: 'hall', t: 'מסדרון (שלב 2←3)', v: [['2', 'רעידות + מילים קומיות'], ['1', 'רגיל']] },
   { k: 'kites', t: 'עפיפונים בין סיבובים', v: [['1', 'עפים למעלה'], ['2', 'עפים לצדדים'], ['0', 'מתחלפים במקום']] },
-  { k: 'cards', t: 'כרטיסי מילים (שלב 1)', v: [['4', 'בריבועים: כרטיס'], ['5', 'בריבועים: מילה חופשית'], ['2', 'גדול למטה'], ['3', 'ענק למטה'], ['1', 'רגיל']] },
-  { k: 'frame', t: 'עפיפון חתוך (שלב 2)', v: [['1', 'בלי חיתוך'], ['2', 'בלי חיתוך + קטן יותר'], ['0', 'כמו קודם']] },
+  { k: 'cards', t: 'כרטיסי מילים (שלב 1)', v: [['5', 'מילה + קו מתחת'], ['6', 'מילה בלבד'], ['4', 'כרטיס'], ['2', 'גדול למטה'], ['3', 'ענק למטה'], ['1', 'רגיל']] },
+  { k: 'frame', t: 'גודל שלב 2', v: [['1', 'רגיל'], ['2', 'קטן יותר']] },
+  { k: 'snd3', t: 'צלילים בשלב 3', v: [['0', 'בלי'], ['1', 'כן']] },
   { k: 'books', t: 'ספרים (שלב 3)', v: [['4', 'ציור על הכריכה'], ['2', 'ציור מציץ במגע'], ['3', 'ציור מציץ תמיד'], ['1', 'כמו קודם']] } ];
-const DEF = { s_win: '1', s_stage: '1', s_oops: '1', s_knock: '1', s_whoosh: '1', s_bounce: '1', s_land: '1', s_boing: '1', s_pop: '1', s_fly: '1', s_fall: '1', s_flip: '1', sound: '1', speed: '2', drop: '4', hall: '2', kites: '1', cards: '4', frame: '1', books: '4' };
-const KEY = 'fxOpt3';
+const DEF = { s_win: '1', s_stage: '1', s_oops: '1', s_knock: '1', s_whoosh: '1', s_bounce: '1', s_land: '1', s_boing: '1', s_pop: '1', s_fly: '1', s_fall: '1', s_flip: '1', sound: '1', speed: '2', drop: '4', hall: '2', kites: '1', cards: '5', snd3: '0', frame: '1', books: '4' };
+const KEY = 'fxOpt5';
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e) { return {}; } };
 function opt(k){ try { const q = new URLSearchParams(location.search).get(k); if (q) return q; } catch(e) {} const o = read(); return o[k] !== undefined ? o[k] : DEF[k]; }
 const LIS = [];   /* pages that want to hear about a change at once (each game registers itself) */
@@ -84,7 +85,7 @@ const SNDS = [
   ['oops', 'טעות', ['טרומבון וואה-וואה', 'בופ-בופ יורד', 'צפצוף מצחיק']],
   ['knock', 'דפיקות בדלת', ['עמום + עץ', 'עץ בהיר', 'עמוק וחזק']],
   ['whoosh', 'ווש (מעברים)', ['רוח', 'שריקה דקה', 'ווש עמוק']],
-  ['bounce', 'כדור קופץ', ['כדור גומי', 'קפיץ קצר', 'פונג גבוה']],
+  ['bounce', 'כדור קופץ', ['שלך: באס', 'שלך: קצר', 'שלך: קפיצה', 'כדור כדורסל', 'כדור גומי', 'קפיץ קצר', 'פונג גבוה', 'בופ רך']],
   ['land', 'נחיתה', ['חבטה', 'פלופ', 'טק של עץ']],
   ['boing', 'בוינג', ['קפיץ', 'נבל פה', 'משרוקית עולה']],
   ['pop', 'פופ', ['בועה', 'פקק', 'פריטה']],
@@ -92,6 +93,15 @@ const SNDS = [
   ['fall', 'נפילה', ['שריקה יורדת', 'מגלשה + בונק', 'פיו יורד']],
   ['flip', 'דפים', ['רשרוש', 'פלאפ-פלאפ', 'סוויש של דף']] ];
 const V = n => opt('s_' + n);
+/* recorded sounds she brought (assets/sfx), found next to this script wherever the page is */
+const BASE = (document.currentScript && document.currentScript.src) || location.href;
+const FILES = { bounce1: 'bounce-bass.mp3', bounce2: 'bounce-short.mp3', bounce3: 'bounce-jump.mp3' };
+const BUF = {};
+function file(name, vol){ const url = new URL('../assets/sfx/' + name, BASE).href;
+  const go = b => { const n = C.createBufferSource(), g = C.createGain(); g.gain.value = vol || 1; n.buffer = b; n.connect(g).connect(OUT); n.start(); };
+  if (BUF[url] instanceof AudioBuffer) return go(BUF[url]);
+  if (!BUF[url]) BUF[url] = fetch(url).then(r => r.arrayBuffer()).then(a => C.decodeAudioData(a)).then(b => (BUF[url] = b));
+  BUF[url].then && BUF[url].then(go, () => {}); }
 const SND = {
   win(){ const s = V('win'), t = C.currentTime + .02;
     if (s === '1') crowd(t, .55, false);
@@ -114,10 +124,14 @@ const SND = {
     if (s === '1') { noise(t, L, { f: 300, to: 3200, q: 1.4, vol: .35, a: L*.55 }); noise(t, L, { type: 'lowpass', f: 500, to: 1400, q: .7, vol: .2, a: L*.5 }); }
     if (s === '2') { noise(t, L*.8, { f: 2000, to: 7000, q: 4, vol: .3, a: L*.6 }); tone(900, t, L*.8, { to: 2400, vol: .03, a: L*.5 }); }
     if (s === '3') { noise(t, L, { type: 'lowpass', f: 200, to: 900, q: 2, vol: .55, a: L*.5 }); noise(t, L, { f: 600, to: 1500, q: 1, vol: .15, a: L*.6 }); } },
-  bounce(){ const s = V('bounce'), t = C.currentTime + .005;
-    if (s === '1') { tone(330, t, .16, { to: 150, glide: .09, vol: .32 }); tone(880, t, .09, { to: 620, vol: .06 }); noise(t, .04, { type: 'lowpass', f: 600, q: .7, vol: .14 }); }
-    if (s === '2') { tone(200, t, .28, { to: 360, glide: .06, vib: .1, vibF: 22, vol: .2 }); noise(t, .03, { type: 'lowpass', f: 500, vol: .12 }); }
-    if (s === '3') { tone(660, t, .2, { to: 520, vol: .22 }); tone(1320, t, .1, { vol: .05 }); } },
+  bounce(){ let s = V('bounce'); const t = C.currentTime + .005;
+    if (FILES['bounce' + s]) return file(FILES['bounce' + s]);   /* her own recorded sounds */
+    s = String(+s - 3);
+    if (s === '1') { tone(95, t, .14, { to: 60, glide: .1, vol: .7 }); noise(t, .05, { type: 'lowpass', f: 900, q: .9, vol: .5 }); noise(t, .09, { f: 420, q: 6, vol: .35 }); tone(420, t, .07, { to: 360, vol: .06 }); }   /* a real ball on a floor: a dull thud with a short hollow ring */
+    if (s === '5') { tone(240, t, .12, { to: 110, glide: .07, vol: .28 }); noise(t, .03, { type: 'lowpass', f: 400, vol: .1 }); }
+    if (s === '2') { tone(330, t, .16, { to: 150, glide: .09, vol: .32 }); tone(880, t, .09, { to: 620, vol: .06 }); noise(t, .04, { type: 'lowpass', f: 600, q: .7, vol: .14 }); }
+    if (s === '3') { tone(200, t, .28, { to: 360, glide: .06, vib: .1, vibF: 22, vol: .2 }); noise(t, .03, { type: 'lowpass', f: 500, vol: .12 }); }
+    if (s === '4') { tone(660, t, .2, { to: 520, vol: .22 }); tone(1320, t, .1, { vol: .05 }); } },
   land(){ const s = V('land'), t = C.currentTime + .01;
     if (s === '1') { tone(140, t, .18, { to: 48, vol: .4 }); noise(t, .09, { type: 'lowpass', f: 380, q: .8, vol: .3 }); }
     if (s === '2') { tone(240, t, .14, { to: 700, glide: .08, vol: .2 }); noise(t, .06, { type: 'lowpass', f: 900, vol: .15 }); }

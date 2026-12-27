@@ -106,7 +106,8 @@ html,body{margin:0;height:100%;background:#fff;overflow:hidden;user-select:none;
 #end.in .sp{transform:none}
 #end .sp:nth-child(odd){background:#FBF8F1}#end .sp:nth-child(even){background:var(--red)}
 #end .ecat{position:absolute;left:3vw;bottom:0;height:78vh;transform:translateY(105%);transition:transform .9s cubic-bezier(.3,1.35,.5,1)}
-#end.cat .ecat{transform:none}
+#end.cat .ecat{transform:none;transition:none;animation:ecatup .85s cubic-bezier(.25,.8,.35,1) both}
+@keyframes ecatup{0%{transform:translateY(105%)}70%{transform:translateY(-.7%)}85%{transform:translateY(1.2%)}100%{transform:none}}   /* a small hop: the cut bottom of the drawing never shows */
 #end .et{position:absolute;left:42vw;right:2vw;top:28vh;margin-top:-.5em;text-align:center;opacity:0;transform:scale(.3) rotate(-6deg);transition:transform .6s cubic-bezier(.3,1.6,.5,1),opacity .2s}
 #end.txt .et{opacity:1;transform:none}
 #end .fint,#end .fins{animation:none}
