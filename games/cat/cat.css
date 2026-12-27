@@ -54,6 +54,13 @@ html,body{margin:0;height:100%;background:#fff;overflow:hidden;user-select:none;
 .card.click{cursor:pointer}
 .card.good{background:#FFE15A}
 .card.bad{animation:nope .4s}
+/* after the critique: bigger words to choose from (the options panel picks the size) */
+html.cards-2 #cards{gap:250px;bottom:22px}
+html.cards-2 .card{min-width:230px;height:104px;font-size:82px;border-width:4px;border-radius:24px 28px 22px 26px;padding:0 26px 8px;box-shadow:5px 5px 0 var(--ink)}
+html.cards-3 #cards{gap:290px;bottom:18px}
+html.cards-3 .card{min-width:300px;height:142px;font-size:118px;border-width:5px;border-radius:30px 36px 28px 34px;padding:0 32px 12px;box-shadow:6px 6px 0 var(--ink)}
+html.cards-2 .card.good,html.cards-3 .card.good{animation:yay .5s cubic-bezier(.3,1.8,.5,1)}
+@keyframes yay{0%{transform:scale(1)}40%{transform:scale(1.18) rotate(-4deg)}100%{transform:none}}
 @keyframes nope{25%{transform:translateX(-12px) rotate(-3deg)}75%{transform:translateX(12px) rotate(3deg)}}
 #mic{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);z-index:21;width:70px;height:70px;border-radius:50%;border:4px solid var(--ink);background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:4px 4px 0 var(--ink)}
 #mic.on{background:var(--red);animation:pulse 1s ease-in-out infinite}

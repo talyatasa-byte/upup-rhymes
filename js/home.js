@@ -4,9 +4,9 @@ const st = $('st');
 function fit(){ if (!st) return; const K = Math.min(innerWidth/1101, innerHeight/826); st.style.transform = `translate(${(innerWidth-1101*K)/2}px,${(innerHeight-826*K)/2}px) scale(${K})`; }
 addEventListener('resize', fit); fit();
 
-const GAMES = [ { file: 'games/cat/?v=202612211418', name: 'Up Up with the Cat', skill: 'דיבור' },
-                { file: 'games/kites/?v=202612211418', name: 'Kite Rhymes', skill: 'קריאה' },
-                { file: 'games/books/?v=202612211418', name: 'What a Mess!', skill: 'שמיעה' } ];
+const GAMES = [ { file: 'games/cat/?v=202612271131', name: 'Up Up with the Cat', skill: 'דיבור' },
+                { file: 'games/kites/?v=202612271131', name: 'Kite Rhymes', skill: 'קריאה' },
+                { file: 'games/books/?v=202612271131', name: 'What a Mess!', skill: 'שמיעה' } ];
 const today = new Date().toISOString().slice(0, 10);
 let done = [false, false, false];
 try { const s = JSON.parse(localStorage.getItem('rhymes-' + today) || 'null'); if (Array.isArray(s)) done = s; } catch(e) {}
@@ -49,7 +49,7 @@ function hallway(){
   let started = false;
   const start = () => { if (started) return; started = true;
     try { kite = old.contentWindow.releaseKite && old.contentWindow.releaseKite('L'); } catch(err) {}
-    flight(); };
+    PLAY('fly'); setTimeout(() => PLAY('whoosh', SP(1800)), SP(900)); flight(); };
   try { const u = catVoice(new SpeechSynthesisUtterance('Wow! That is not all!')); u.onend = () => setTimeout(start, 150);
     speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(e) {}
   setTimeout(start, 3600);
@@ -59,21 +59,22 @@ function hallway(){
     fly.style.cssText = `position:fixed;left:0;top:0;width:${kite.w}px;height:${kite.h}px;z-index:30;pointer-events:none;transform-origin:50% 25%`;
     document.body.appendChild(fly); }
   const ease = x => x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3)/2, cl = x => Math.max(0, Math.min(1, x));
-  const T = 6300, t0 = performance.now();
+  const T = SP(6300), Q = T/6300, t0 = performance.now();   /* every time below follows the chosen pace */
   const kx0 = kite ? X0 + kite.x : 0, ky0 = kite ? kite.y : 0;
   const sx = ox + (PX + 518)*K - (kite ? kite.w/2 : 0), sy = oy + 300*K - (kite ? kite.h*.3 : 0);   /* above the stool with the flowers */
   document.querySelectorAll('#jump button').forEach(x => x.classList.toggle('cur', +x.dataset.g === 2));
   (function step(now){
-    const ms = now - t0, c = X0*ease(cl((ms - 350)/T));
+    const ms = (now - t0)/Q, c = X0*ease(cl((ms - 350)/6300));
     inner.style.transform = `translateX(${c - X0}px)`; old.style.transform = `translateX(${c}px)`;
     if (fly) {
       const u = ease(cl((ms - 150)/4400)), v = cl((ms - 4150)/1250);
       let x = kx0 + (sx - kx0)*u, y = ky0 + (sy - ky0)*u + Math.sin(ms/330)*14*K*(1 - v);
+      if (v > 0 && !fly.up) { fly.up = 1; PLAY('fly'); }
       let r = -8 + Math.sin(ms/330)*9 - u*10;
       y -= v*v*(sy + kite.h + 160); x -= v*90*K; r += v*25;
       fly.style.transform = `translate(${x - X0 + c}px,${y}px) rotate(${r}deg)`;
     }
-    if (ms < T + 400) requestAnimationFrame(step);
+    if (ms < 6300 + 400) requestAnimationFrame(step);
     else {   /* arrived: the books room is the game now */
       old.remove(); fly && fly.remove();   /* the hallway stays: it is the same world, just off to the right */
       nf.id = 'fr'; cur = 2;
@@ -144,7 +145,8 @@ function endScreen(){
   for (let i = 0; i < 10; i++) { const d = document.createElement('div'); d.className = 'sp';
     d.style.top = (i*10) + 'vh'; d.style.setProperty('--from', (i % 2 ? '' : '-') + '101%'); d.style.transitionDelay = (i*.09) + 's'; box.appendChild(d); }
   E.className = ''; E.style.display = 'block'; applyEndLayout(endLayout()); $('edbar').querySelector('[data-a="edit"]').classList.remove('on'); void E.offsetWidth;
-  E.classList.add('in');                                        /* the stripes come in, one after another */
+  E.classList.add('in'); PLAY('whoosh', 900);                   /* the stripes come in, one after another */
+  setTimeout(() => PLAY('stage'), 1450);                        /* the whole house cheers */
   setTimeout(() => E.classList.add('txt'), 1500);               /* That is that! */
   setTimeout(() => E.classList.add('cat'), 2100);               /* her cat rises from the bottom */
   setTimeout(() => sayEnd('That is that! See you tomorrow!'), 2700);
@@ -158,8 +160,8 @@ const doorClass = () => { HAT.classList.add('d3'); };
 /* DEV ONLY: switch the teaser off while editing (remembered) */
 (function(){ const d = document.createElement('div'); d.id = 'dpick'; d.innerHTML = '<button class="tz" style="width:auto;padding:0 8px;border-radius:999px"></button>';
   $('home').appendChild(d);
-  const tzb = d.querySelector('.tz'), tzp = () => { tzb.textContent = 'טיזר: ' + (localStorage.getItem('teaserOff') === '1' ? 'לא' : 'כן'); }; tzp();
-  tzb.addEventListener('click', ev => { ev.stopPropagation(); try { localStorage.setItem('teaserOff', localStorage.getItem('teaserOff') === '1' ? '0' : '1'); } catch(e) {} tzp(); }); })();
+  const tzb = d.querySelector('.tz'), tzp = () => { tzb.textContent = 'טיזר: ' + (localStorage.getItem('teaserOn') === '1' ? 'כן' : 'לא'); }; tzp();
+  tzb.addEventListener('click', ev => { ev.stopPropagation(); try { localStorage.setItem('teaserOn', localStorage.getItem('teaserOn') === '1' ? '0' : '1'); } catch(e) {} tzp(); }); })();
 /* soft door knocks, made in the browser (no audio files) */
 const KNOCK = { taps: 2, gap: .22, f: 90, band: 380, dec: .12, vol: .5 };   /* her pick: muffled */
 let KCTX = null;
@@ -186,6 +188,8 @@ try { speechSynthesis.getVoices(); } catch(e) {}
 function sayEnd(w){ try { const u = catVoice(new SpeechSynthesisUtterance(w)); speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(e) {} }
 function hsfx(t, x, y, cls){ const d = document.createElement('div'); d.className = 'sfx' + (cls ? ' ' + cls : ''); d.textContent = t; d.style.left = x+'px'; d.style.top = y+'px'; document.body.appendChild(d); setTimeout(() => d.remove(), 1050); }
 const htimers = [], hat = (ms, f) => htimers.push(setTimeout(f, ms));
+/* sound and pace come from the shared options (shared/fx.js); without it everything still works, silently, at the old pace */
+const SP = ms => window.FX ? FX.sp(ms) : ms, PLAY = (n, a) => { try { window.FX && FX.play(n, a); } catch(e) {} };
 let opened = false;
 /* stage 1 loads quietly behind the hat from the start, waiting (no cat yet); the door click tells it to begin */
 let pre1ok = false;
@@ -200,13 +204,15 @@ function go1(){ const fr = $('fr'), send = () => { try { fr.contentWindow.postMe
 function intro(){
   preload1();
   htimers.forEach(clearTimeout); htimers.length = 0; opened = false;
-  HAT.className = ''; doorClass(); HAT.style.transform = 'none';
+  HAT.className = ''; doorClass(); HAT.style.transition = ''; HAT.style.transform = 'none';
   const ws = [...document.querySelectorAll('#tease span')]; ws.forEach(w => w.classList.remove('on'));
-  ws.forEach((w, i) => hat(400 + i*260, () => w.classList.add('on')));
-  let t = 400 + ws.length*260 + 1500;
-  hat(t, () => { HAT.classList.add('scroll'); HAT.style.transform = 'translateY(-107.4vh)'; });
-  /* the knocks start the moment the glide down (5.4s) settles on the door, on a fixed clock so they never wait */
-  hat(t + 5400 + 150, knock);
+  const gap = SP(260), GL = SP(5400);   /* the chosen pace sets the words' rhythm and the glide down the stripes */
+  ws.forEach((w, i) => hat(SP(400) + i*gap, () => { w.classList.add('on'); PLAY('pop'); }));
+  let t = SP(400) + ws.length*gap + SP(1500);
+  hat(t, () => { HAT.style.transition = `transform ${GL/1000}s cubic-bezier(.45,0,.3,1)`; HAT.classList.add('scroll'); HAT.style.transform = 'translateY(-107.4vh)'; PLAY('whoosh', Math.min(GL, 1400)); });
+  hat(t + GL - 60, () => { PLAY('land'); HAT.animate([{ translate: '0 0' }, { translate: '0 1.2vh' }, { translate: '0 0' }], { duration: 260, easing: 'ease-out' }); });   /* it lands on the door with a little bump */
+  /* the knocks start the moment the glide down settles on the door, on a fixed clock so they never wait */
+  hat(t + GL + 150, knock);
 }
 /* each KNOCK! = its word, one bump of the door and one tap of sound, on the same beat */
 let knockMuted = false;
@@ -244,20 +250,21 @@ $('hit').addEventListener('click', () => {
      past the screen's edges and the whole room is revealed from the sides: no cut, no fade, no jump */
   daily = true; cur = 0; const home = $('home');
   $('next').style.display = 'none'; home.style.zIndex = 3; home.classList.add('window');
-  setTimeout(go1, 1400);   /* the ball and the cat come in as we finish walking through; he only starts talking once we are inside */
+  PLAY('pop'); setTimeout(() => PLAY('whoosh', SP(1300)), SP(850));
+  setTimeout(go1, SP(1400));   /* the ball and the cat come in as we finish walking through; he only starts talking once we are inside */
   document.querySelectorAll('#jump button').forEach(x => x.classList.toggle('cur', +x.dataset.g === 0));
-  setTimeout(() => { HAT.classList.remove('scroll'); HAT.classList.add('zoom'); HAT.style.transform = 'translateY(-100.2vh) scale(13)'; }, 900);   /* deep enough that the doorway's edges leave the screen before the hat is gone */
+  setTimeout(() => { HAT.classList.remove('scroll'); HAT.classList.add('zoom'); HAT.style.transition = `transform ${SP(1450)/1000}s cubic-bezier(.6,0,.4,1)`; HAT.style.transform = 'translateY(-100.2vh) scale(13)'; }, SP(900));   /* deep enough that the doorway's edges leave the screen before the hat is gone */
   setTimeout(() => {
     home.style.display = 'none'; home.style.zIndex = ''; home.classList.remove('window');
     /* ONE prompt for camera + microphone, only once we are already inside stage 1 (never during the door) */
     setTimeout(() => window.__getMedia().catch(() => camHelp('כדי לשחק צריך מצלמה ומיקרופון.')), 600);
-  }, 2420);
+  }, SP(900) + SP(1450) + 70);
 });
 /* ---- the teaser v2: a bouncy 8-bar tune (made in the browser, no audio file) and pictures cut on the beat.
    It never names the day's things: it only hints at the idea (words that end the same, the cat, up into the sky)
    and the energy, and ends on the hat's top frame, where the opening simply carries on. A play button starts it,
    since browsers only allow sound after a tap (that same tap also lets the knocks and the cat's voice be heard). ---- */
-let TEASER = true; try { const q = new URLSearchParams(location.search).get('teaser'); TEASER = q !== null ? q !== '0' : localStorage.getItem('teaserOff') !== '1'; } catch(e) {}
+let TEASER = true; try { const q = new URLSearchParams(location.search).get('teaser'); TEASER = q !== null ? q !== '0' : localStorage.getItem('teaserOn') === '1';   /* after the critique: the site opens straight on the hat; the teaser waits at ?teaser=1 */ } catch(e) {}
 const BPM = 104, BEAT = 60 / BPM;   /* an easy, friendly pace a child can follow */
 const tAt = (bar, beat, half) => ((bar - 1)*4 + (beat - 1) + (half ? .5 : 0)) * BEAT;   /* seconds from the start */
 function teaserMusic(c, t0){
@@ -395,7 +402,13 @@ window.__rise = () => {
   preload2();
   const old = $('fr'), nf = pre2, gp = gapEl, play = $('play'), H = innerHeight, D = H + Math.round(H*RISE_GAP);
   const go = () => {
-    const ez = 'transform 1.6s cubic-bezier(.55,0,.35,1)';
+    /* her idea at the critique: as the screen goes up, everything he set on the floor falls and is gone */
+    let wait = 0; try { wait = old.contentWindow.__dropAll ? old.contentWindow.__dropAll(window.FX ? FX.opt('drop') : '1') : 0; } catch(e) {}
+    setTimeout(rise, wait);
+  };
+  const rise = () => {
+    const RT = SP(1600), ez = `transform ${RT/1000}s cubic-bezier(.55,0,.35,1)`;
+    PLAY('whoosh', RT);
     play.style.background = '#2c6abb'; old.style.position = 'absolute'; old.style.zIndex = 1;
     [old, nf, gp].forEach(el => { el.style.willChange = 'transform'; el.style.transition = ez; }); void nf.offsetWidth;
     old.style.transform = `translateY(${-D}px)`; gp.style.transform = `translateY(${-D}px)`; nf.style.transform = 'translateY(0)';
@@ -406,7 +419,7 @@ window.__rise = () => {
       pre2 = null; gapEl = null; cur = 1;
       document.querySelectorAll('#jump button').forEach(x => x.classList.toggle('cur', +x.dataset.g === 1));
       try { nf.contentWindow.postMessage({ go: true }, '*'); } catch(e) {}
-    }, 1650);
+    }, RT + 50);
   };
   if (pre2ok) go(); else { let ran = false; const once = () => { if (!ran) { ran = true; go(); } }; nf.addEventListener('load', () => setTimeout(once, 100), { once: true }); setTimeout(once, 3500); }
   return true;

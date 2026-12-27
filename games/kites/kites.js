@@ -2,7 +2,9 @@
 const $ = id => document.getElementById(id);
 const st = $('st');
 let K = 1, ox = 0, oy = 0;
-function fit(){ K = Math.min(innerWidth/935, innerHeight/728); ox = (innerWidth-935*K)/2; oy = (innerHeight-728*K)/2; st.style.transform = `translate(${ox}px,${oy}px) scale(${K})`; }
+const PLAY = (n, a) => { try { window.FX && FX.play(n, a); } catch(e) {} }, OPT = (k, d) => window.FX ? FX.opt(k) : d, SPD = ms => window.FX ? FX.sp(ms) : ms;
+const FRAME = OPT('frame', '0'); document.documentElement.classList.add('frame-' + FRAME);
+function fit(){ K = Math.min(innerWidth/935, innerHeight/728) * (FRAME === '2' ? .9 : 1); ox = (innerWidth-935*K)/2; oy = (innerHeight-728*K)/2; st.style.transform = `translate(${ox}px,${oy}px) scale(${K})`; }
 addEventListener('resize', fit); fit();
 
 /* ---- items, drawn in her language: brush-black outline, red and white only ---- */
@@ -70,16 +72,18 @@ function pathD(p){ let d = `M${p[0][0].toFixed(1)} ${p[0][1].toFixed(1)}`; for (
 function frame(s, t){
   const p = Math.max(0, Math.min(1, s.p));
   const sway = s.gone ? 0 : 1;
-  const tx = (Math.sin(t*0.9 + s.ph)*14)*sway + s.dir*46*p + s.gone*s.dir*-420;
-  const ty = (Math.sin(t*1.3 + s.ph)*9)*sway + 170*p - s.gone*560;
-  const rot = Math.sin(t*1.1 + s.ph)*4*sway + s.gone*s.dir*-280;
+  let tx = (Math.sin(t*0.9 + s.ph)*14)*sway + s.dir*46*p + s.gone*s.dir*-420;
+  let ty = (Math.sin(t*1.3 + s.ph)*9)*sway + 170*p - s.gone*560;
+  let rot = Math.sin(t*1.1 + s.ph)*4*sway + s.gone*s.dir*-280;
   const sc = 1 - p*.12;
+  /* flying in and out between rounds: up = 1 is gone above the screen, -1 is waiting below it */
+  if (s.up) { if (KSTYLE === '2') { tx -= Math.abs(s.up)*760*s.dir; ty -= s.up*300; } else ty -= s.up*940; rot += s.up*s.dir*-22; }
   s.k.style.transformOrigin = `${s.A[0]}px ${s.A[1]}px`;
   s.k.style.transform = `translate(${tx}px,${ty}px) rotate(${rot}deg) scale(${sc})`;
   const A = [s.A[0]+tx, s.A[1]+ty];
   const H = s.camH ? s.camH : [s.H[0], s.H[1] + s.pull];
   s.hd.style.transform = `translateY(${s.pull}px)`;
-  if (s.gone) { s.str.setAttribute('d', ''); s.sh.style.transform = `translate(${A[0]}px,${A[1]+20}px) rotate(${rot}deg)`; return; }
+  if (s.gone || s.up < -.12) { s.str.setAttribute('d', ''); s.sh.style.transform = `translate(${A[0]}px,${A[1]+20}px) rotate(${rot}deg)`; return; }
   const pts = stringPts(s, A, H, t);
   s.str.setAttribute('d', pathD(pts));
   const q = pts[6], q2 = pts[8], ang = Math.atan2(q2[1]-q[1], q2[0]-q[0]);
@@ -108,7 +112,19 @@ function newRound(){
 }
 /* inside the site, game 2 can load early under game 1 and rise into view with it; it starts when the site says go */
 let HOLD = (function(){ try { const f = window.frameElement; return !!(f && (f.name === 'pre' || f.dataset.pre === '1')); } catch(e) { return false; } })();
-addEventListener('message', e => { if (e.data && e.data.go && HOLD) { HOLD = false; live = true; setTimeout(() => speak(SET[round].w), 350); } });
+/* between rounds the kites fly away up and new ones fly in (options panel: kites); 0 = they just change in place */
+const KSTYLE = OPT('kites', '0');
+S.L.up = S.R.up = 0;
+function kitesTo(a, b, ms, done){
+  const t0 = performance.now(), back = u => { const c = 1.5; return 1 + (c + 1)*Math.pow(u - 1, 3) + c*Math.pow(u - 1, 2); };
+  (function f(now){ const u = Math.min(1, (now - t0)/ms), e = b > a ? u*u : back(u);
+    S.L.up = S.R.up = a + (b - a)*e; if (u < 1) requestAnimationFrame(f); else { S.L.up = S.R.up = b; done && done(); } })(t0);
+}
+function flyIn(then){ S.L.up = S.R.up = -1; PLAY('fly'); kitesTo(-1, 0, SPD(1000), then); }
+if (HOLD && KSTYLE !== '0') S.L.up = S.R.up = -1;   /* loaded early: the kites wait below and fly in when the game starts */
+addEventListener('message', e => { if (e.data && e.data.go && HOLD) { HOLD = false;
+  if (KSTYLE !== '0') { setTimeout(() => flyIn(() => { live = true; speak(SET[round].w); }), 150); }
+  else { live = true; setTimeout(() => speak(SET[round].w), 350); } } });
 
 function land(k){
   const s = S[k], r = SET[round];
@@ -116,11 +132,13 @@ function land(k){
   if (k === good) {
     s.p = 1; s.sh.classList.add('win');
     sfx('PLOP!', k === 'L' ? 150 : 560, 330);
-    speak(`${r.w}, ${r.yes}!`);
+    PLAY('win'); speak(`${r.w}, ${r.yes}!`);
     round++;
-    setTimeout(() => { if (round >= SET.length) finish(); else newRound(); }, 1800);
+    if (round >= SET.length) setTimeout(finish, 1800);
+    else if (KSTYLE === '0') setTimeout(newRound, 1800);
+    else setTimeout(() => { PLAY('whoosh', SPD(750)); kitesTo(0, 1, SPD(750), () => { newRound(); live = false; flyIn(() => { live = true; }); }); }, 1300);
   } else {
-    sfx('SNAP!', k === 'L' ? 120 : 540, 300);
+    sfx('SNAP!', k === 'L' ? 120 : 540, 300); PLAY('oops'); setTimeout(() => PLAY('fly'), 250);
     speak(`${r.w}, ${r.no}? No!`);
     miss++;
     const t0 = performance.now();
@@ -137,7 +155,7 @@ function releaseKite(k){
   return { src: img.src, x: r.left, y: r.top, w: r.width, h: r.height };
 }
 function finish(){
-  dots();
+  dots(); PLAY('stage');
   const stars = miss === 0 ? 3 : miss <= 2 ? 2 : 1;
   try { if (parent !== window) parent.postMessage({ rhyme: 'done', stars: stars }, '*'); } catch(e) {}
   if (parent !== window) return;   /* inside the site the shared stage card takes over */

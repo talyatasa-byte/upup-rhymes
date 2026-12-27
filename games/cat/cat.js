@@ -61,11 +61,14 @@ function drop(name, xy, level, parent, pi, done){
   el.style.transition = 'top .8s cubic-bezier(.5,0,.55,1.22), transform .5s cubic-bezier(.3,1.6,.5,1)';
   (parent || $('items')).appendChild(el);
   requestAnimationFrame(() => requestAnimationFrame(() => el.style.top = y+'px'));
-  setTimeout(() => { el.style.transform = `rotate(${(Math.random()-.5)*12}deg)`; hop(); done && done(); }, 820);
+  setTimeout(() => { el.style.transform = `rotate(${(Math.random()-.5)*12}deg)`; hop(); PLAY('land'); done && done(); }, 820);
 }
 let hopT = -10, hatOn = 0;
 const HATLAND = { x: 3.84, y: 36.8, r: 0 };
 function hop(){ hopT = performance.now(); }
+/* sound and options from the site (shared/fx.js); silent and unchanged without it */
+const PLAY = (n, a) => { try { window.FX && FX.play(n, a); } catch(e) {} }, OPT = (k, d) => window.FX ? FX.opt(k) : d;
+document.documentElement.classList.add('cards-' + OPT('cards', '1'));
 
 function nextRound(){
   const r = PAIRS[round];
@@ -91,7 +94,7 @@ function judge(word){
   if (word === r.b) {
     waiting = false;
     $('c' + okIdx).classList.add('good');
-    speak(`${r.a}, ${r.b}!`);
+    PLAY('win'); speak(`${r.a}, ${r.b}!`);
     setTimeout(() => {
       $('cards').style.display = 'none'; $('ask').style.display = 'none';
       const land = () => {
@@ -104,7 +107,7 @@ function judge(word){
     }, 700);
   } else if (word === r.no) {
     $('c' + (1 - okIdx)).classList.remove('bad'); void $('c0').offsetWidth; $('c' + (1 - okIdx)).classList.add('bad');
-    sfx('BUMP!', 430, 560); wob += .4;
+    sfx('BUMP!', 430, 560); wob += .4; PLAY('oops');
   }
 }
 /* DEV ONLY: clicking a word counts as saying it, for quick editing. Set DEV_CLICK to false (or delete these two lines) before submitting */
@@ -228,7 +231,7 @@ function vuShow(on){ $('vu').classList.toggle('show', on); if (on) vuStart(); }
 function finale(){
   $('cards').style.display = 'none'; $('ask').style.display = 'none'; $('heard').textContent = ''; $('heard').style.display = 'none'; stopListen();
   setTimeout(() => {
-    $('say').classList.add('on'); speak('Look at me!');
+    $('say').classList.add('on'); speak('Look at me!'); PLAY('win');
     let n = 0; const hops = setInterval(() => { hop(); if (++n >= 6) clearInterval(hops); }, 520); hop();
     setTimeout(() => { $('say').classList.remove('on'); calmDown(); }, 3400);
   }, 500);
@@ -244,7 +247,7 @@ function floodOut(){
     { transform: 'translate(-250px,-70px) rotate(-4deg)', offset: .55 },
     { transform: 'translate(-250px,98px) rotate(0deg) scaleY(.9)', offset: .9 },
     { transform: 'translate(-250px,86px) rotate(0deg)' } ], { duration: 900, easing: 'ease-in-out', fill: 'forwards' });
-  setTimeout(() => sfx('BOING!', 260, 480), 120);
+  setTimeout(() => { sfx('BOING!', 260, 480); PLAY('boing'); }, 120);
   /* as he jumps, the whole screen slides up; inside the site the parent lifts this game and game 2 (kites and all) together */
   setTimeout(() => {
     let lifted = false; try { lifted = parent !== window && typeof parent.__rise === 'function' && parent.__rise(); } catch(e) {}
@@ -255,6 +258,26 @@ function floodOut(){
     setTimeout(() => { try { parent.postMessage({ rhyme: 'done', stars: 3, flood: FLOOR_BLUE }, '*'); } catch(e) {} }, 1250);
   }, 150);
 }
+/* the site's rise into game 2 asks for this first: everything on the floor falls away (or pops) as the screen goes up.
+   Returns how long to wait before the rise starts */
+window.__dropAll = function(style){
+  if (style === '0') return 0;
+  const its = [...document.querySelectorAll('.it')]; if (!its.length) return 0;
+  const sp = ms => window.FX ? FX.sp(ms) : ms;
+  its.forEach((el, i) => {
+    const r0 = (el.style.transform.match(/-?[\d.]+(?=deg)/) || [0])[0], dx = (Math.random() - .5)*2, spin = (Math.random() < .5 ? -1 : 1);
+    let kf, dur;
+    if (style === '2') { kf = [{ transform: `rotate(${r0}deg)` }, { transform: `translate(${dx*90}px,${-220 - Math.random()*120}px) rotate(${spin*200}deg)`, offset: .38, easing: 'cubic-bezier(.3,0,.7,1)' },
+                              { transform: `translate(${dx*200}px,1150px) rotate(${spin*620}deg)` }]; dur = sp(1300); }
+    else if (style === '3') { kf = [{ transform: `rotate(${r0}deg) scale(1)` }, { transform: `rotate(${spin*20}deg) scale(1.35)`, offset: .45 }, { transform: `rotate(${spin*90}deg) scale(0)` }]; dur = sp(420); }
+    else { kf = [{ transform: `rotate(${r0}deg)` }, { transform: `translate(${dx*20}px,-34px) rotate(${r0 - spin*10}deg)`, offset: .2, easing: 'cubic-bezier(.55,0,1,.6)' },
+                 { transform: `translate(${dx*80}px,1100px) rotate(${spin*300}deg)` }]; dur = sp(1050); }
+    const delay = i * sp(style === '3' ? 110 : 75);
+    el.animate(kf, { duration: dur, delay, fill: 'forwards', easing: style === '3' ? 'cubic-bezier(.3,1.4,.6,1)' : 'linear' });
+    if (style === '3' || i % 3 === 0) setTimeout(() => PLAY(style === '3' ? 'pop' : 'fall'), delay + (style === '2' ? dur*.3 : 0));   /* not every one whistles, so it stays fun, not noisy */
+  });
+  return style === '3' ? its.length * sp(110) + sp(250) : sp(380);   /* the rise starts while they fall, so they drop off the bottom as the room goes up */
+};
 function calmDown(){
   const w0 = wob, t0 = performance.now();
   (function calm(now){ const f = Math.min(1, (now - t0)/1400); wob = w0*(1 - f); if (f < 1) requestAnimationFrame(calm); else tidy(); })(t0);
@@ -291,7 +314,7 @@ function tidy(){
       { transform: 'translate(-250px,86px) rotate(0deg)' } ], { duration: 1400, easing: 'ease-in-out', fill: 'forwards' });
     $('ballw').animate([{ transform: 'none' }, { transform: 'translateX(40px) rotate(40deg)' }, { transform: 'translateX(30px) rotate(28deg)' }], { duration: 1600, delay: 150, easing: 'ease-out', fill: 'forwards' });
     setTimeout(() => {
-      $('say').innerHTML = 'TA-DA!'; $('say').classList.add('tada'); requestAnimationFrame(() => $('say').classList.add('on'));
+      $('say').innerHTML = 'TA-DA!'; $('say').classList.add('tada'); requestAnimationFrame(() => $('say').classList.add('on')); PLAY('stage');
       $('cat').animate([{ transform: 'translate(-250px,86px) rotate(0deg)' }, { transform: 'translate(-250px,92px) rotate(10deg)' }, { transform: 'translate(-250px,86px) rotate(0deg)' }], { duration: 900, delay: 200, fill: 'forwards' });
       setTimeout(() => {
         if (parent !== window) { floodOut(); return; }   /* inside the site: one more hop, and the blue floor rises into game 2 */
