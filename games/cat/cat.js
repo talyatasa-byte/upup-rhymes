@@ -286,7 +286,7 @@ function floodOut(){
 }
 /* option "המכונה של החתול" (drop 5): her machine drives in and shoves everything off the floor, the cat jumps in and sits, and off they go; then the rise */
 const MACHINE = { src: 'img/machine.webp', front: 'img/machine-front.webp', w: 678, h: 460, y: 346, stop: 380, enter: 1500, jump: 750, exit: 1000,
-  seat: { x: 402, y: -126, s: 1 }, pile: { x: 10, y: 330, w: 150, h: 80 }, itemScale: .7, ballShrink: false };   /* her lab settings, 27.12 */
+  seat: { x: 402, y: -126, s: 1 }, pile: { x: 10, y: 330, w: 150, h: 80 }, itemScale: .7, ballShrink: false, ballAt: { x: 82, y: 436 } };   /* her lab settings, 27.12 */
 function machineRun(){
   $('say').classList.remove('on');
   const sp = ms => window.FX ? FX.sp(ms) : ms;
@@ -295,6 +295,7 @@ function machineRun(){
     d.style.cssText = `position:absolute;left:0;top:0;width:${MACHINE.w}px;height:${MACHINE.h}px;z-index:${z};will-change:transform`;
     d.innerHTML = `<img src="${src}" alt="" style="position:absolute;left:0;top:0;width:100%;height:100%;display:block">`; st.appendChild(d); return d; };
   const m = lay('machine', MACHINE.src, 40), mf = lay('machinef', MACHINE.front, 42);
+  mf.firstElementChild.style.zIndex = 1;
   const pile = document.createElement('div'); pile.style.cssText = 'position:absolute;left:0;top:0;z-index:3'; mf.appendChild(pile);
   const setM = (x, y) => { m.style.transform = mf.style.transform = `translate(${x}px,${y}px)`; };
   setM(1140, MACHINE.y);
@@ -311,9 +312,10 @@ function machineRun(){
     o.got = true; const { w, h, x: sx, y: sy } = o.b, s = o.ball && !MACHINE.ballShrink ? 1 : MACHINE.itemScale;
     const cols = Math.max(1, Math.floor(P.w/(45*MACHINE.itemScale))), c = k % cols, r = Math.floor(k/cols);
     const to = { x: P.x + (c + .5)*P.w/cols - w*s/2 + (Math.random() - .5)*10, y: P.y + P.h - h*s - r*34*MACHINE.itemScale + (Math.random() - .5)*8, a: (Math.random() - .5)*40 };
+    if (o.ball && !MACHINE.ballShrink) { to.x = MACHINE.ballAt.x - w/2; to.y = MACHINE.ballAt.y - h; to.a = 0; }   /* the ball sits down inside the scoop, behind its front lip */
     const e = o.el.cloneNode(true); e.removeAttribute('id');
-    e.style.cssText = `position:absolute;left:${to.x}px;top:${to.y}px;width:${w}px;height:${h}px;margin:0;transition:none;transform-origin:0 0;z-index:${3 + k++}`;
-    pile.appendChild(e);
+    e.style.cssText = `position:absolute;left:${to.x}px;top:${to.y}px;width:${w}px;height:${h}px;margin:0;transition:none;transform-origin:0 0;z-index:${o.ball ? 0 : 3 + k++}`;
+    (o.ball && !MACHINE.ballShrink ? mf : pile).appendChild(e);
     (o.ball ? $('ballw') : o.el).style.visibility = 'hidden';
     if (o.ball) { const sh = document.querySelector('#rig > .sp'); sh && sh.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); }
     const fx = sx - curX, fy = sy - MACHINE.y;   /* where it is now, seen from the machine */

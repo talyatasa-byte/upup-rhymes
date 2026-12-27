@@ -78,11 +78,12 @@ function frame(s, t){
   const sc = 1 - p*.12;
   /* flying in and out between rounds: up = 1 is gone above the screen, -1 is waiting below it */
   if (s.up) { if (KSTYLE === '2') { tx -= Math.abs(s.up)*760*s.dir; ty -= s.up*300; } else ty -= s.up*940; rot += s.up*s.dir*-22; }
+  const en = s.enter || 0; ty += en;   /* coming in from the box: kites and hands rise together */
   s.k.style.transformOrigin = `${s.A[0]}px ${s.A[1]}px`;
   s.k.style.transform = `translate(${tx}px,${ty}px) rotate(${rot}deg) scale(${sc})`;
   const A = [s.A[0]+tx, s.A[1]+ty];
-  const H = s.camH ? s.camH : [s.H[0], s.H[1] + s.pull];
-  s.hd.style.transform = `translateY(${s.pull}px)`;
+  const H = s.camH ? [s.camH[0], s.camH[1] + en] : [s.H[0], s.H[1] + s.pull + en];
+  s.hd.style.transform = `translateY(${s.pull + en}px)`;
   if (s.gone || s.up < -.12) { s.str.setAttribute('d', ''); s.sh.style.transform = `translate(${A[0]}px,${A[1]+20}px) rotate(${rot}deg)`; return; }
   const pts = stringPts(s, A, H, t);
   s.str.setAttribute('d', pathD(pts));
@@ -126,6 +127,11 @@ function kitesTo(a, b, ms, done){
 function flyIn(then){ S.L.up = S.R.up = -1; PLAY('fly'); kitesTo(-1, 0, SPD(1000), then); }
 if (HOLD && KSTYLE !== '0' && !/[?&]demo=end/.test(location.search)) S.L.up = S.R.up = -1;   /* loaded early: the kites wait below and fly in when the game starts */
 addEventListener('message', e => { if (e.data && e.data.go && HOLD) { HOLD = false;
+  if (e.data.rise) {   /* through her box: the kites fly up from below with the hands holding them */
+    const D = 900, T = SPD(1100), t0 = performance.now(); S.L.up = S.R.up = 0; S.L.enter = S.R.enter = D; PLAY('fly');
+    (function f(now){ const u = Math.min(1, (now - t0)/T), c = 1.4, b = 1 + (c + 1)*Math.pow(u - 1, 3) + c*Math.pow(u - 1, 2);
+      S.L.enter = S.R.enter = D*(1 - b); if (u < 1) requestAnimationFrame(f); else { S.L.enter = S.R.enter = 0; live = true; speak(SET[round].w); } })(t0);
+    return; }
   if (KSTYLE !== '0') { setTimeout(() => flyIn(() => { live = true; speak(SET[round].w); }), 150); }
   else { live = true; setTimeout(() => speak(SET[round].w), 350); } } });
 
