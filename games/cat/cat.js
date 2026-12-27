@@ -273,6 +273,7 @@ function finale(){
    game 2's sky is the same blue, so the site simply carries on in it (no "stage done" card) */
 const FLOOR_BLUE = FLOORC || '#2C6ABB';
 function floodOut(){
+  if (OPT('drop', '1') === '5') return machineRun();
   $('say').classList.remove('on');
   $('cat').animate([
     { transform: 'translate(-250px,86px) rotate(0deg)' },
@@ -281,20 +282,67 @@ function floodOut(){
     { transform: 'translate(-250px,98px) rotate(0deg) scaleY(.9)', offset: .9 },
     { transform: 'translate(-250px,86px) rotate(0deg)' } ], { duration: 900, easing: 'ease-in-out', fill: 'forwards' });
   setTimeout(() => { sfx('BOING!', 260, 480); PLAY('bounce'); }, 120);
+  setTimeout(liftOff, 150);
+}
+/* option "המכונה של החתול" (drop 5): her machine drives in and shoves everything off the floor, the cat jumps in and sits, and off they go; then the rise */
+const MACHINE = { src: 'img/machine.webp', w: 678, h: 460, y: 346, stop: 380, seat: 430 };
+function machineRun(){
+  $('say').classList.remove('on');
+  const sp = ms => window.FX ? FX.sp(ms) : ms;
+  const m = document.createElement('div'); m.id = 'machine';
+  m.style.cssText = `position:absolute;left:0;top:0;width:${MACHINE.w}px;height:${MACHINE.h}px;z-index:40;will-change:transform;transform:translate(1140px,${MACHINE.y}px)`;
+  m.innerHTML = `<img src="${MACHINE.src}" alt="" style="width:100%;height:100%;display:block">`; st.appendChild(m);
+  const ENTER = sp(1500), JUMP = sp(750), EXIT = sp(1000);
+  /* drive in; anything the scoop reaches is flung away to the left */
+  const its = [...document.querySelectorAll('.it')], ball = $('ballw'); let flung = new Set();
+  const fling = (el, isBall) => { flung.add(el); PLAY(isBall ? 'bounce' : 'pop');
+    const x0 = isBall ? 574 : parseFloat(el.style.left) || 800, dx = -x0 - 300 - Math.random()*300, dy = -380 - Math.random()*320;   /* clear out of the screen */
+    const ___ = 0, r = (Math.random() < .5 ? -1 : 1)*(360 + Math.random()*360);
+    el.animate([{ transform: isBall ? 'translateX(30px) rotate(28deg)' : (el.style.transform || 'none') }, { transform: `translate(${dx}px,${dy}px) rotate(${r}deg)` }],
+      { duration: sp(800), easing: 'cubic-bezier(.2,.6,.4,1)', fill: 'forwards' }); };
+  PLAY('motor', ENTER);
+  const t0 = performance.now(), x0 = 1140, x1 = MACHINE.stop;
+  (function drive(now){
+    const u = Math.min(1, (now - t0)/ENTER), e = 1 - Math.pow(1 - u, 3), x = x0 + (x1 - x0)*e;
+    m.style.transform = `translate(${x}px,${MACHINE.y + Math.sin(now/45)*2}px)`;   /* a little engine shake */
+    its.forEach(el => { if (!flung.has(el) && parseFloat(el.style.left) > x - 20) fling(el); });
+    if (!flung.has(ball) && 600 > x - 20) { fling(ball, true); const sh = document.querySelector('#rig > .sp'); sh && sh.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); }   /* its shadow goes with it */
+    if (u < 1) requestAnimationFrame(drive); else seat();
+  })(t0);
+  /* the cat jumps in and sits behind the wheel (the machine hides his legs) */
+  function seat(){
+    m.style.transform = `translate(${x1}px,${MACHINE.y}px)`;
+    const tx = x1 + MACHINE.seat - 593, ty = MACHINE.y + 330 - 649;
+    $('cat').animate([{ transform: 'translate(-250px,86px)' }, { transform: `translate(${(-250 + tx)/2}px,-160px) rotate(8deg)`, offset: .5 }, { transform: `translate(${tx}px,${ty}px)` }],
+      { duration: JUMP, easing: 'ease-in-out', fill: 'forwards' });
+    setTimeout(() => { sfx('BOING!', 330, 470); PLAY('bounce'); }, 60);
+    setTimeout(() => { m.animate([{ transform: `translate(${x1}px,${MACHINE.y}px)` }, { transform: `translate(${x1}px,${MACHINE.y + 8}px)` }, { transform: `translate(${x1}px,${MACHINE.y}px)` }], { duration: 220 }); PLAY('land'); }, JUMP - 30);
+    setTimeout(() => drive2(tx, ty), JUMP + sp(250));
+  }
+  /* and off they go, out to the left, with the cat */
+  function drive2(tx, ty){
+    PLAY('motor', EXIT); PLAY('whoosh', EXIT);
+    const X2 = -MACHINE.w - 60, ez = 'cubic-bezier(.5,0,.9,.6)';
+    m.animate([{ transform: `translate(${x1}px,${MACHINE.y}px)` }, { transform: `translate(${X2}px,${MACHINE.y}px)` }], { duration: EXIT, easing: ez, fill: 'forwards' });
+    $('cat').animate([{ transform: `translate(${tx}px,${ty}px)` }, { transform: `translate(${tx + X2 - x1}px,${ty}px)` }], { duration: EXIT, easing: ez, fill: 'forwards' });
+    setTimeout(liftOff, EXIT*.6);
+  }
+}
+function liftOff(){
   /* as he jumps, the whole screen slides up; inside the site the parent lifts this game and game 2 (kites and all) together */
-  setTimeout(() => {
+  {
     let lifted = false; try { lifted = parent !== window && typeof parent.__rise === 'function' && parent.__rise(); } catch(e) {}
     if (lifted) return;
     document.documentElement.style.background = FLOORC;
     const B = document.body; B.style.transition = 'transform 1.2s cubic-bezier(.55,0,.35,1)'; B.style.willChange = 'transform';
     void B.offsetWidth; B.style.transform = `translateY(${-innerHeight - 20}px)`;
     setTimeout(() => { try { parent.postMessage({ rhyme: 'done', stars: 3, flood: FLOOR_BLUE }, '*'); } catch(e) {} }, 1250);
-  }, 150);
+  }
 }
 /* the site's rise into game 2 asks for this first: everything on the floor falls away (or pops) as the screen goes up.
    Returns how long to wait before the rise starts */
 window.__dropAll = function(style){
-  if (style === '0') return 0;
+  if (style === '0' || style === '5') return 0;
   const its = [...document.querySelectorAll('.it')]; if (!its.length) return 0;
   const sp = ms => window.FX ? FX.sp(ms) : ms;
   its.forEach((el, i) => {

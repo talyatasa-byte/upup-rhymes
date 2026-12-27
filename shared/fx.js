@@ -8,14 +8,14 @@ try { if (parent !== window && parent.FX) { window.FX = parent.FX; return; } } c
 const OPTS = [
   { k: 'sound', t: 'סאונד', v: [['1', 'כן'], ['0', 'בלי']] },
   { k: 'speed', t: 'קצב מעברים', v: [['1', 'רגיל'], ['2', 'מהיר'], ['3', 'מטורף']] },
-  { k: 'drop',  t: 'שלב 1←2: החפצים', v: [['4', 'בלגן: נכנסים מכל הצדדים'], ['1', 'נופלים'], ['2', 'קופצים ונופלים'], ['3', 'נעלמים בפוף'], ['0', 'נשארים']] },
+  { k: 'drop',  t: 'שלב 1←2: החפצים', v: [['5', 'המכונה של החתול'], ['4', 'בלגן: נכנסים מכל הצדדים'], ['1', 'נופלים'], ['2', 'קופצים ונופלים'], ['3', 'נעלמים בפוף'], ['0', 'נשארים']] },
   { k: 'hall', t: 'מסדרון (שלב 2←3)', v: [['2', 'רעידות + מילים קומיות'], ['1', 'רגיל']] },
   { k: 'kites', t: 'עפיפונים בין סיבובים', v: [['1', 'עפים למעלה'], ['2', 'עפים לצדדים'], ['0', 'מתחלפים במקום']] },
   { k: 'cards', t: 'כרטיסי מילים (שלב 1)', v: [['5', 'מילה + קו מתחת'], ['6', 'מילה בלבד'], ['4', 'כרטיס'], ['2', 'גדול למטה'], ['3', 'ענק למטה'], ['1', 'רגיל']] },
   { k: 'frame', t: 'גודל שלב 2', v: [['1', 'רגיל'], ['2', 'קטן יותר']] },
   { k: 'snd3', t: 'צלילים בשלב 3', v: [['0', 'בלי'], ['1', 'כן']] },
   { k: 'books', t: 'ספרים (שלב 3)', v: [['4', 'ציור על הכריכה'], ['2', 'ציור מציץ במגע'], ['3', 'ציור מציץ תמיד'], ['1', 'כמו קודם']] } ];
-const DEF = { v_bounce: '0.45', s_tidy: '1', s_win: '1', s_stage: '1', s_oops: '1', s_knock: '1', s_whoosh: '1', s_bounce: '1', s_land: '1', s_boing: '1', s_pop: '1', s_fly: '1', s_fall: '1', s_flip: '1', sound: '1', speed: '2', drop: '4', hall: '2', kites: '1', cards: '5', snd3: '0', frame: '1', books: '4' };
+const DEF = { s_motor: '1', v_bounce: '0.45', s_tidy: '1', s_win: '1', s_stage: '1', s_oops: '1', s_knock: '1', s_whoosh: '1', s_bounce: '1', s_land: '1', s_boing: '1', s_pop: '1', s_fly: '1', s_fall: '1', s_flip: '1', sound: '1', speed: '2', drop: '5', hall: '2', kites: '1', cards: '5', snd3: '0', frame: '1', books: '4' };
 const KEY = 'fxOpt5';
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e) { return {}; } };
 function opt(k){ try { const q = new URLSearchParams(location.search).get(k); if (q) return q; } catch(e) {} const o = read(); return o[k] !== undefined ? o[k] : DEF[k]; }
@@ -86,6 +86,7 @@ const SNDS = [
   ['knock', 'דפיקות בדלת', ['עמום + עץ', 'עץ בהיר', 'עמוק וחזק']],
   ['whoosh', 'ווש (מעברים)', ['רוח', 'שריקה דקה', 'ווש עמוק']],
   ['bounce', 'כדור קופץ', ['שלך: באס', 'שלך: קצר', 'שלך: קפיצה', 'כדור כדורסל', 'כדור גומי', 'קפיץ קצר', 'פונג גבוה', 'בופ רך']],
+  ['motor', 'מנוע המכונה', ['טרטור', 'זמזום', 'פוט-פוט']],
   ['tidy', 'חפצים יורדים מהחתול', ['פלופ', 'פופ רך', 'טיק קליל']],
   ['land', 'נחיתה', ['חבטה', 'פלופ', 'טק של עץ']],
   ['boing', 'בוינג', ['קפיץ', 'נבל פה', 'משרוקית עולה']],
@@ -133,6 +134,10 @@ const SND = {
     if (s === '2') { tone(330, t, .16, { to: 150, glide: .09, vol: .32 }); tone(880, t, .09, { to: 620, vol: .06 }); noise(t, .04, { type: 'lowpass', f: 600, q: .7, vol: .14 }); }
     if (s === '3') { tone(200, t, .28, { to: 360, glide: .06, vib: .1, vibF: 22, vol: .2 }); noise(t, .03, { type: 'lowpass', f: 500, vol: .12 }); }
     if (s === '4') { tone(660, t, .2, { to: 520, vol: .22 }); tone(1320, t, .1, { vol: .05 }); } },
+  motor(len){ const s = V('motor'), t = C.currentTime + .01, L = Math.max(.4, (len || 1000)/1000);
+    if (s === '1') { const n = Math.floor(L*14); for (let i = 0; i < n; i++) { tone(70 + i%3*6, t + i/14, .06, { type: 'sawtooth', lp: 500, vol: .12 }); noise(t + i/14, .04, { type: 'lowpass', f: 300, vol: .08 }); } }
+    if (s === '2') { tone(110, t, L, { type: 'sawtooth', to: 150, glide: L, lp: 900, vib: .04, vibF: 22, vol: .07, a: .08, hold: L*.7 }); }
+    if (s === '3') { const n = Math.floor(L*7); for (let i = 0; i < n; i++) tone(180 + (i%2)*40, t + i/7, .09, { type: 'square', lp: 1200, to: 120, vol: .07 }); } },
   tidy(){ const s = V('tidy'), t = C.currentTime + .01;   /* light, so it doesn't sound like the ball */
     if (s === '1') { tone(240, t, .14, { to: 700, glide: .08, vol: .2 }); noise(t, .06, { type: 'lowpass', f: 900, vol: .15 }); }
     if (s === '2') tone(500, t, .08, { to: 1100, vol: .14 });
