@@ -4,9 +4,9 @@ const st = $('st');
 function fit(){ if (!st) return; const K = Math.min(innerWidth/1101, innerHeight/826); st.style.transform = `translate(${(innerWidth-1101*K)/2}px,${(innerHeight-826*K)/2}px) scale(${K})`; }
 addEventListener('resize', fit); fit();
 
-const GAMES = [ { file: 'games/cat/?v=202612271705', name: 'Up Up with the Cat', skill: 'דיבור' },
-                { file: 'games/kites/?v=202612271705', name: 'Kite Rhymes', skill: 'קריאה' },
-                { file: 'games/books/?v=202612271705', name: 'What a Mess!', skill: 'שמיעה' } ];
+const GAMES = [ { file: 'games/cat/?v=202612271722', name: 'Up Up with the Cat', skill: 'דיבור' },
+                { file: 'games/kites/?v=202612271722', name: 'Kite Rhymes', skill: 'קריאה' },
+                { file: 'games/books/?v=202612271722', name: 'What a Mess!', skill: 'שמיעה' } ];
 const today = new Date().toISOString().slice(0, 10);
 let done = [false, false, false];
 try { const s = JSON.parse(localStorage.getItem('rhymes-' + today) || 'null'); if (Array.isArray(s)) done = s; } catch(e) {}
@@ -543,15 +543,20 @@ window.__boxOpen = info => {
       door.animate([{ transform: 'rotateX(0deg)' }, { transform: 'rotateX(-4deg)', offset: .12 }, { transform: 'rotateX(-88deg)', offset: .75 }, { transform: 'rotateX(-78deg)', offset: .88 }, { transform: 'rotateX(-86deg)' }],
         { duration: OPEN, easing: 'cubic-bezier(.45,0,.6,1)', fill: 'forwards' });
       setTimeout(() => PLAY('land'), OPEN*.72); }, UNHOOK);
-    setTimeout(zoom, UNHOOK + OPEN + SP(200));
+    setTimeout(zoom, UNHOOK + OPEN*.8);
   };
   const zoom = () => {
-    const cx = info.x + info.w*.5, cy = info.y + info.h*.56, ZT = SP(1300), ez = `transform ${ZT/1000}s cubic-bezier(.6,0,.4,1)`;
+    /* zoom only until the box's opening fills the screen, like the door into game 1: no stretch of empty blue */
+    const hp = (info.hole || info.poly).map(([u, v]) => [info.x + u*info.w, info.y + v*info.h]);
+    const hx0 = Math.min(...hp.map(p => p[0])), hx1 = Math.max(...hp.map(p => p[0])), hy0 = Math.min(...hp.map(p => p[1])), hy1 = Math.max(...hp.map(p => p[1]));
+    const cx = (hx0 + hx1)/2, cy = (hy0 + hy1)/2, W2 = innerWidth, H2 = innerHeight;
+    const Z = 1.3*Math.max(cx/(cx - hx0), (W2 - cx)/(hx1 - cx), cy/(cy - hy0), (H2 - cy)/(hy1 - cy));
+    const ZT = SP(950), ez = `transform ${ZT/1000}s cubic-bezier(.55,0,.8,.55)`;
     [old, ov].forEach(el => { el.style.transformOrigin = `${cx}px ${cy}px`; el.style.transition = ez; el.style.willChange = 'transform'; });
-    void old.offsetWidth; old.style.transform = ov.style.transform = 'scale(14)';
-    /* half way in, the kites' game starts rising from below, and the blue clears so we see it as we arrive */
-    setTimeout(() => { try { nf.contentWindow.postMessage({ go: true, rise: true }, '*'); } catch(e) {} }, ZT*.22);
-    blueIn && blueIn.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ZT*.5, delay: ZT*.3, easing: 'ease-in', fill: 'forwards' });
+    void old.offsetWidth; old.style.transform = ov.style.transform = `scale(${Z})`;
+    /* as we go in, the kites' game rises from below and the blue clears, so we arrive straight into it */
+    try { nf.contentWindow.postMessage({ go: true, rise: true }, '*'); } catch(e) {}
+    blueIn && blueIn.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ZT*.6, delay: ZT*.1, easing: 'ease-in', fill: 'forwards' });
     PLAY('whoosh', ZT);
     setTimeout(() => {
       done[0] = true; save();

@@ -286,7 +286,7 @@ function floodOut(){
 }
 /* option "המכונה של החתול" (drop 5): her machine drives in and shoves everything off the floor, the cat jumps in and sits, and off they go; then the rise */
 const MACHINE = { src: 'img/machine.webp', front: 'img/machine-front.webp', w: 678, h: 460, y: 346, stop: 380, enter: 1500, jump: 750, exit: 1000,
-  seat: { x: 402, y: -126, s: 1 }, pile: { x: 10, y: 330, w: 150, h: 80 }, itemScale: .7, ballShrink: false, ballAt: { x: 82, y: 436 } };   /* her lab settings, 27.12 */
+  seat: { x: 402, y: -126, s: 1 }, pile: { x: 10, y: 330, w: 150, h: 80 }, itemScale: .7, ballShrink: true, ballAt: { x: 82, y: 436 } };   /* her lab settings, 27.12 */
 function machineRun(){
   $('say').classList.remove('on');
   const sp = ms => window.FX ? FX.sp(ms) : ms;
