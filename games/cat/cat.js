@@ -343,10 +343,10 @@ function machineRun(){
   /* and off they go, out to the left, with the cat and the full scoop */
   function drive2(tx, ty, S){
     PLAY('motor', EXIT); PLAY('whoosh', EXIT);
-    const X2 = -MACHINE.w - 60, ez = 'cubic-bezier(.5,0,.9,.6)';
+    const X2 = -Math.max(MACHINE.w, MACHINE.seat.x + 340) - 80, ez = 'cubic-bezier(.5,0,.9,.6)';   /* far enough that the cat and the machine are both gone */
     [m, mf].forEach(el => el.animate([{ transform: `translate(${x1}px,${MACHINE.y}px)` }, { transform: `translate(${X2}px,${MACHINE.y}px)` }], { duration: EXIT, easing: ez, fill: 'forwards' }));
     cat.animate([{ transform: `translate(${tx}px,${ty}px) scale(${S})` }, { transform: `translate(${tx + X2 - x1}px,${ty}px) scale(${S})` }], { duration: EXIT, easing: ez, fill: 'forwards' });
-    setTimeout(OPT('drop', '1') === '6' ? boxRun : liftOff, OPT('drop', '1') === '6' ? EXIT*.85 : EXIT*.6);
+    setTimeout(OPT('drop', '1') === '6' ? boxRun : liftOff, OPT('drop', '1') === '6' ? EXIT + sp(150) : EXIT*.6);   /* the box only once they've driven right out */
   }
 }
 /* option 6: her big red box drops from the sky, lands with a bump, and the site opens its door and flies us through into the kites' sky */
