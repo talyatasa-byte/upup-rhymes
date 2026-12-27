@@ -26,7 +26,7 @@ const TILT = [-5, 4, -2, 6, -4], SCL = [1, .92, 1.07, .96, 1.03];
 document.querySelectorAll('.dgo').forEach(i => i.src = 'img/glove-open.png'); document.querySelectorAll('.dgg').forEach(i => i.src = 'img/glove-grab.png');
 const GO = [117, 158, 57, 154], GG = [120, 87, 17, 85];
 const PAIRS = [['cat','hat'],['fish','dish'],['cake','rake'],['box','fox'],['book','hook']];
-const SPX = [365, 456, 547, 638, 728], SPY = 234;   /* spread along the top of her new (narrower) dresser */
+const SPX = [270, 405, 540, 675, 810], SPY = 234;
 let books = [], spks = [], matched = 0, miss = 0, live = false, mode = 'mouse', T0 = performance.now();
 
 /* her pick: Microsoft Mark (US English) in the "playful cat" style; elsewhere the default US voice */

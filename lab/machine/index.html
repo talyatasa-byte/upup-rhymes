@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מעבדה: המכונה של החתול</title>
+<style>
+html,body{margin:0;height:100%;background:#fff;overflow:hidden;font-family:system-ui,sans-serif}
+#st{position:absolute;left:0;top:0;width:1101px;height:826px;transform-origin:0 0;background:url(../../games/cat/img/room.webp) 0 0/1101px 826px no-repeat}
+#st img{position:absolute;display:block;user-select:none;-webkit-user-drag:none}
+.it{position:absolute}
+#mach{position:absolute;left:0;top:0;width:678px;height:460px}
+#mach>.mi{left:0;top:0;width:100%;height:100%;z-index:2}
+#pile{position:absolute;z-index:3;left:0;top:0}
+#pilebox{position:absolute;z-index:4;border:3px dashed #e33;background:rgba(255,220,0,.15);display:none;cursor:move;box-sizing:border-box}
+#pilebox i{position:absolute;right:-9px;bottom:-9px;width:16px;height:16px;background:#e33;border-radius:50%;cursor:nwse-resize}
+#cat{position:absolute;left:0;top:0;width:322px;height:458px;transform-origin:50% 100%}
+#cat.edit{outline:3px dashed #e33;cursor:move}
+#panel{position:fixed;right:10px;top:10px;width:250px;background:#fff;border:2px solid #111;border-radius:14px;padding:10px 12px;font-size:14px;box-shadow:3px 3px 0 #111;z-index:50}
+#panel b{display:block;margin:8px 0 3px}
+#panel button{font:inherit;border:1.5px solid #111;border-radius:999px;background:#fff;padding:3px 10px;margin:0 0 4px 4px;cursor:pointer}
+#panel button.on{background:#FFE15A}
+#panel .go{background:#CE2C21;color:#fff;font-weight:700}
+#panel input[type=range]{width:100%;direction:ltr;accent-color:#CE2C21}
+#panel small{opacity:.65;display:block;line-height:1.35}
+#out{font:11px monospace;direction:ltr;word-break:break-all;background:#f4f4f4;padding:4px;border-radius:6px;margin-top:4px}
+</style>
+</head>
+<body>
+<div id="st">
+  <img id="shadow" src="../../games/cat/img/shadow.webp" alt="" style="left:520px;top:728px;width:164px;height:58px">
+  <img id="ball" src="../../games/cat/img/ball.webp" alt="" style="left:542px;top:631px;width:124px;height:123px;z-index:20">
+  <div id="cat"><img src="../../games/cat/img/body.webp" alt="" style="left:0;top:96px;width:322px;height:362px"><img src="../../games/cat/img/hat.webp" alt="" style="left:134px;top:37px;width:73px;height:85px"></div>
+  <div id="mach"><img class="mi" src="../../games/cat/img/machine.webp" alt=""><div id="pile"></div><div id="pilebox"><i></i></div></div>
+</div>
+
+<div id="panel">
+  <button class="go" id="play">▶ הפעלה</button><button id="reset">↺ מההתחלה</button>
+  <b>לכוון</b>
+  <button id="mCat">מיקום החתול במכונה</button><button id="mPile">אזור הכף</button>
+  <small>בחרי מה לכוון: גוררים עם העכבר, וגלגלת מגדילה ומקטינה את החתול.</small>
+  <b>גודל החפצים בתוך הכף: <span id="vIs"></span></b><input id="is" type="range" min="0.3" max="1.2" step="0.05">
+  <b>איפה המכונה עוצרת: <span id="vStop"></span></b><input id="stop" type="range" min="150" max="600" step="5">
+  <b>כניסה (מילישניות): <span id="vEnter"></span></b><input id="enter" type="range" min="600" max="4000" step="50">
+  <b>קפיצת החתול: <span id="vJump"></span></b><input id="jump" type="range" min="300" max="1500" step="25">
+  <b>יציאה: <span id="vExit"></span></b><input id="exit" type="range" min="500" max="3000" step="50">
+  <button id="copy">📋 העתקת הערכים</button><button id="def">ברירת מחדל</button>
+  <div id="out"></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id), st = $('st'), BALL = $('ball');
+const ITEMS = { dish: [88, 31], fish: [61, 39], rake: [59, 200], cake: [58, 48], box: [75, 85], fox: [47, 78], book: [70, 82], hook: [35, 54] };
+const SPOTS = [[772, 770], [818, 808], [866, 772], [912, 808], [960, 770], [1006, 808], [1052, 772], [1072, 812]];
+const MY = 346, CAT0 = { x: 182, y: 277 };   /* machine's top on the floor; the cat standing on the floor after he hops off the ball */
+const DEF = { seat: { x: 269, y: -128, s: 1 }, pile: { x: 10, y: 330, w: 150, h: 80 }, itemScale: .7, stop: 380, enter: 1500, jump: 750, exit: 1000 };
+let V = (() => { try { return Object.assign(JSON.parse(JSON.stringify(DEF)), JSON.parse(localStorage.getItem('labMachine') || '{}')); } catch(e) { return JSON.parse(JSON.stringify(DEF)); } })();
+const save = () => { try { localStorage.setItem('labMachine', JSON.stringify(V)); } catch(e) {} $('out').textContent = JSON.stringify(V); };
+function fit(){ const K = Math.min(innerWidth/1101, innerHeight/826); st.style.transform = `translate(${(innerWidth - 1101*K)/2}px,${(innerHeight - 826*K)/2}px) scale(${K})`; st.K = K; }
+addEventListener('resize', fit); fit();
+
+/* ---- the scene ---- */
+let its = [], anims = [], mode = '', running = false;
+const mach = $('mach'), cat = $('cat'), pile = $('pile'), pb = $('pilebox');
+const setM = x => { mach.style.transform = `translate(${x}px,${MY}px)`; mach.x = x; };
+const catFloor = () => { st.appendChild(cat); cat.style.zIndex = 30; cat.style.transform = `translate(${CAT0.x}px,${CAT0.y}px)`; };
+const catSeat = () => { mach.insertBefore(cat, mach.firstChild); cat.style.zIndex = 1; cat.style.transform = `translate(${V.seat.x}px,${V.seat.y}px) scale(${V.seat.s})`; };
+function reset(){
+  anims.forEach(a => a.cancel()); anims = []; running = false;
+  its.forEach(e => e.remove()); its = []; pile.innerHTML = '';
+  Object.entries(ITEMS).forEach(([n, [w, h]], i) => { const e = document.createElement('img'); e.src = `../../games/cat/img/items/${n}.webp`; e.className = 'it';
+    e.style.cssText = `left:${SPOTS[i][0] - w/2}px;top:${SPOTS[i][1] - h}px;width:${w}px;height:${h}px;z-index:${SPOTS[i][1] > 790 ? 27 : 25};transform:rotate(${(Math.random() - .5)*8}deg)`;
+    e.dataset.w = w; e.dataset.h = h; st.appendChild(e); its.push(e); });
+  const b = BALL; b.style.display = ''; b.dataset.w = 124; b.dataset.h = 123; its.push(b); $('shadow').style.opacity = 1;
+  st.appendChild(b); b.style.left = '542px'; b.style.top = '631px'; b.style.transform = 'rotate(28deg)';
+  catFloor(); setM(1140); showMode();
+}
+/* where the next thing lands in the scoop: a little pile, left to right, then a row higher */
+function slot(k, w, h){ const P = V.pile, s = V.itemScale, cols = Math.max(1, Math.floor(P.w/(45*s)));
+  const c = k % cols, r = Math.floor(k/cols);
+  return { x: P.x + (c + .5)*P.w/cols - w*s/2 + (Math.random() - .5)*10, y: P.y + P.h - h*s - r*34*s + (Math.random() - .5)*8, r: (Math.random() - .5)*40 }; }
+function collect(e, k){
+  const w = +e.dataset.w, h = +e.dataset.h, sx = parseFloat(e.style.left), sy = parseFloat(e.style.top), to = slot(k, w, h);
+  pile.appendChild(e); e.style.zIndex = 3 + k;
+  const fx = sx - mach.x, fy = sy - MY;   /* where it is now, seen from the machine */
+  e.style.left = to.x + 'px'; e.style.top = to.y + 'px'; e.style.transformOrigin = '0 0';
+  anims.push(e.animate([{ transform: `translate(${fx - to.x}px,${fy - to.y}px)` }, { transform: `translate(${(fx - to.x)/2}px,${(fy - to.y)/2 - 60}px) rotate(${to.r/2}deg) scale(${(1 + V.itemScale)/2})`, offset: .5 },
+    { transform: `rotate(${to.r}deg) scale(${V.itemScale})` }], { duration: 380, easing: 'ease-out', fill: 'forwards' }));
+}
+function play(){
+  reset(); mode = ''; showMode(); running = true;
+  const t0 = performance.now(); let k = 0;
+  (function drive(now){ if (!running) return;
+    const u = Math.min(1, (now - t0)/V.enter), e = 1 - Math.pow(1 - u, 3), x = 1140 + (V.stop - 1140)*e; setM(x);
+    its.forEach(el => { if (el.parentNode === st && x + V.pile.x + V.pile.w*.5 <= parseFloat(el.style.left) + +el.dataset.w/2) { if (el.id === 'ball') $('shadow').style.opacity = 0; collect(el, k++); } });
+    if (u < 1) requestAnimationFrame(drive); else jump(); })(t0);
+}
+function jump(){
+  const tx = mach.x + V.seat.x, ty = MY + V.seat.y;
+  const a = cat.animate([{ transform: `translate(${CAT0.x}px,${CAT0.y}px)` }, { transform: `translate(${(CAT0.x + tx)/2}px,${Math.min(CAT0.y, ty) - 200}px) rotate(8deg)`, offset: .5 },
+    { transform: `translate(${tx}px,${ty}px) scale(${V.seat.s})` }], { duration: V.jump, easing: 'ease-in-out', fill: 'forwards' }); anims.push(a);
+  a.onfinish = () => { if (!running) return; a.cancel(); catSeat(); setTimeout(out, 250); };
+}
+function out(){ if (!running) return;
+  anims.push(mach.animate([{ transform: `translate(${mach.x}px,${MY}px)` }, { transform: `translate(${-760}px,${MY}px)` }], { duration: V.exit, easing: 'cubic-bezier(.5,0,.9,.6)', fill: 'forwards' }));
+}
+
+/* ---- tuning by hand ---- */
+function showMode(){
+  $('mCat').classList.toggle('on', mode === 'cat'); $('mPile').classList.toggle('on', mode === 'pile');
+  cat.classList.toggle('edit', mode === 'cat'); pb.style.display = mode === 'pile' ? 'block' : 'none';
+  Object.assign(pb.style, { left: V.pile.x + 'px', top: V.pile.y + 'px', width: V.pile.w + 'px', height: V.pile.h + 'px' });
+  if (mode) { running = false; anims.forEach(a => a.cancel()); anims = []; setM(V.stop); catSeat(); }
+  if (mode === 'pile') { pile.innerHTML = ''; its.forEach((e, k) => { const c = e.cloneNode(); const w = +e.dataset.w, h = +e.dataset.h, to = slot(k, w, h);
+    c.removeAttribute('id'); c.style.cssText = `position:absolute;left:${to.x}px;top:${to.y}px;width:${w}px;height:${h}px;transform-origin:0 0;transform:rotate(${to.r}deg) scale(${V.itemScale});z-index:${3 + k}`; pile.appendChild(c); }); }
+  ['is', 'stop', 'enter', 'jump', 'exit'].forEach(id => { const key = { is: 'itemScale' }[id] || id; $(id).value = V[key]; $('v' + id[0].toUpperCase() + id.slice(1)).textContent = V[key]; });
+  save();
+}
+let drag = null;
+const local = ev => { const r = st.getBoundingClientRect(), K = st.K; return { x: (ev.clientX - r.left)/K, y: (ev.clientY - r.top)/K }; };
+cat.addEventListener('pointerdown', ev => { if (mode !== 'cat') return; ev.preventDefault(); drag = { k: 'cat', p: local(ev), v: { ...V.seat } }; });
+pb.addEventListener('pointerdown', ev => { if (mode !== 'pile') return; ev.preventDefault(); drag = { k: ev.target.tagName === 'I' ? 'size' : 'pile', p: local(ev), v: { ...V.pile } }; });
+addEventListener('pointermove', ev => { if (!drag) return; const p = local(ev), dx = p.x - drag.p.x, dy = p.y - drag.p.y;
+  if (drag.k === 'cat') { V.seat.x = Math.round(drag.v.x + dx); V.seat.y = Math.round(drag.v.y + dy); catSeat(); }
+  if (drag.k === 'pile') { V.pile.x = Math.round(drag.v.x + dx); V.pile.y = Math.round(drag.v.y + dy); showMode(); }
+  if (drag.k === 'size') { V.pile.w = Math.max(30, Math.round(drag.v.w + dx)); V.pile.h = Math.max(20, Math.round(drag.v.h + dy)); showMode(); } });
+addEventListener('pointerup', () => { if (drag) { drag = null; save(); } });
+addEventListener('wheel', ev => { if (mode !== 'cat') return; ev.preventDefault(); V.seat.s = +(V.seat.s*(ev.deltaY < 0 ? 1.04 : 1/1.04)).toFixed(3); catSeat(); save(); }, { passive: false });
+$('play').onclick = play; $('reset').onclick = () => { mode = ''; reset(); };
+$('mCat').onclick = () => { mode = mode === 'cat' ? '' : 'cat'; if (!mode) reset(); else showMode(); };
+$('mPile').onclick = () => { mode = mode === 'pile' ? '' : 'pile'; if (!mode) reset(); else showMode(); };
+[['is', 'itemScale'], ['stop', 'stop'], ['enter', 'enter'], ['jump', 'jump'], ['exit', 'exit']].forEach(([id, key]) => $(id).addEventListener('input', () => { V[key] = +$(id).value; showMode(); }));
+$('copy').onclick = () => { const t = JSON.stringify(V); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { $('copy').textContent = 'הועתק ✓'; }, () => prompt('העתיקי:', t)); setTimeout(() => $('copy').textContent = '📋 העתקת הערכים', 1500); };
+$('def').onclick = () => { V = JSON.parse(JSON.stringify(DEF)); mode = ''; reset(); save(); };
+reset(); save();
+</script>
+</body>
+</html>
