@@ -68,7 +68,7 @@ function drop(name, xy, level, parent, pi, done){
 let hopT = -10, hatOn = 0;
 const HATLAND = { x: 3.84, y: 36.8, r: 0 };
 let lastBop = 0;
-function hop(){ hopT = performance.now(); if (hopT - lastBop > 140) { lastBop = hopT; try { window.FX && FX.play('bounce'); } catch(e) {} } }
+function hop(quiet){ hopT = performance.now(); if (!quiet && hopT - lastBop > 140) { lastBop = hopT; try { window.FX && FX.play('bounce'); } catch(e) {} } }
 /* sound and options from the site (shared/fx.js); silent and unchanged without it */
 const PLAY = (n, a) => { try { window.FX && FX.play(n, a); } catch(e) {} }, OPT = (k, d) => window.FX ? FX.opt(k) : d;
 let CARDS = OPT('cards', '1');
@@ -327,7 +327,7 @@ function tidy(){
     el.style.left = ((r.left + r.width/2 - sr.left)/K) + 'px'; el.style.top = ((r.top + r.height/2 - sr.top)/K) + 'px';
     el.style.zIndex = 25; st.appendChild(el); void el.offsetWidth; };
   const move = (el, x, y, z) => { el.style.transition = 'left .6s ease-in-out, top .6s cubic-bezier(.4,-.6,.6,1), transform .6s';
-    el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.transform = `rotate(${(Math.random() - .5)*8}deg)`; el.style.zIndex = z; hop(); };
+    el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.transform = `rotate(${(Math.random() - .5)*8}deg)`; el.style.zIndex = z; hop(true); setTimeout(() => PLAY('tidy'), 560); };   /* a light plop as each thing lands on the floor, not the ball's bounce */
   const order = [];
   [...new Set(its.map(e => e.dataset.pi))].sort((p, q) => p - q).forEach(pi =>
     its.filter(e => e.dataset.pi === pi).sort((p, q) => q.dataset.lv - p.dataset.lv).forEach(e => order.push(e)));

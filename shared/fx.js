@@ -15,7 +15,7 @@ const OPTS = [
   { k: 'frame', t: 'גודל שלב 2', v: [['1', 'רגיל'], ['2', 'קטן יותר']] },
   { k: 'snd3', t: 'צלילים בשלב 3', v: [['0', 'בלי'], ['1', 'כן']] },
   { k: 'books', t: 'ספרים (שלב 3)', v: [['4', 'ציור על הכריכה'], ['2', 'ציור מציץ במגע'], ['3', 'ציור מציץ תמיד'], ['1', 'כמו קודם']] } ];
-const DEF = { s_win: '1', s_stage: '1', s_oops: '1', s_knock: '1', s_whoosh: '1', s_bounce: '1', s_land: '1', s_boing: '1', s_pop: '1', s_fly: '1', s_fall: '1', s_flip: '1', sound: '1', speed: '2', drop: '4', hall: '2', kites: '1', cards: '5', snd3: '0', frame: '1', books: '4' };
+const DEF = { s_tidy: '1', s_win: '1', s_stage: '1', s_oops: '1', s_knock: '1', s_whoosh: '1', s_bounce: '1', s_land: '1', s_boing: '1', s_pop: '1', s_fly: '1', s_fall: '1', s_flip: '1', sound: '1', speed: '2', drop: '4', hall: '2', kites: '1', cards: '5', snd3: '0', frame: '1', books: '4' };
 const KEY = 'fxOpt5';
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e) { return {}; } };
 function opt(k){ try { const q = new URLSearchParams(location.search).get(k); if (q) return q; } catch(e) {} const o = read(); return o[k] !== undefined ? o[k] : DEF[k]; }
@@ -86,6 +86,7 @@ const SNDS = [
   ['knock', 'דפיקות בדלת', ['עמום + עץ', 'עץ בהיר', 'עמוק וחזק']],
   ['whoosh', 'ווש (מעברים)', ['רוח', 'שריקה דקה', 'ווש עמוק']],
   ['bounce', 'כדור קופץ', ['שלך: באס', 'שלך: קצר', 'שלך: קפיצה', 'כדור כדורסל', 'כדור גומי', 'קפיץ קצר', 'פונג גבוה', 'בופ רך']],
+  ['tidy', 'חפצים יורדים מהחתול', ['פלופ', 'פופ רך', 'טיק קליל']],
   ['land', 'נחיתה', ['חבטה', 'פלופ', 'טק של עץ']],
   ['boing', 'בוינג', ['קפיץ', 'נבל פה', 'משרוקית עולה']],
   ['pop', 'פופ', ['בועה', 'פקק', 'פריטה']],
@@ -132,6 +133,10 @@ const SND = {
     if (s === '2') { tone(330, t, .16, { to: 150, glide: .09, vol: .32 }); tone(880, t, .09, { to: 620, vol: .06 }); noise(t, .04, { type: 'lowpass', f: 600, q: .7, vol: .14 }); }
     if (s === '3') { tone(200, t, .28, { to: 360, glide: .06, vib: .1, vibF: 22, vol: .2 }); noise(t, .03, { type: 'lowpass', f: 500, vol: .12 }); }
     if (s === '4') { tone(660, t, .2, { to: 520, vol: .22 }); tone(1320, t, .1, { vol: .05 }); } },
+  tidy(){ const s = V('tidy'), t = C.currentTime + .01;   /* light, so it doesn't sound like the ball */
+    if (s === '1') { tone(240, t, .14, { to: 700, glide: .08, vol: .2 }); noise(t, .06, { type: 'lowpass', f: 900, vol: .15 }); }
+    if (s === '2') tone(500, t, .08, { to: 1100, vol: .14 });
+    if (s === '3') { tone(1200, t, .05, { type: 'triangle', to: 1000, vol: .14 }); noise(t, .025, { f: 3000, q: 3, vol: .2 }); } },
   land(){ const s = V('land'), t = C.currentTime + .01;
     if (s === '1') { tone(140, t, .18, { to: 48, vol: .4 }); noise(t, .09, { type: 'lowpass', f: 380, q: .8, vol: .3 }); }
     if (s === '2') { tone(240, t, .14, { to: 700, glide: .08, vol: .2 }); noise(t, .06, { type: 'lowpass', f: 900, vol: .15 }); }
